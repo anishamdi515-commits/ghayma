@@ -193,8 +193,12 @@ textarea{min-height:90px;direction:ltr}
     <h2 style="margin-top:22px">الحمل</h2>
     <p class="note" id="pgNote"></p>
     <div class="row"><button id="pgBtn"></button></div>
-    <h2 style="margin-top:22px">رمز الاسترجاع</h2>
-    <p class="note">تُرفع نسخة من بياناتك إلى السحابة تلقائيًا عند كل تعديل وكلما فتحتِ التطبيق. احفظي هذا الرمز خارج الهاتف (أرسليه لأنيس مثلًا)، فبه تستعيدين كل شيء على هاتف جديد.</p>
+    <h2 style="margin-top:22px">الحفظ والاسترجاع</h2>
+    <p class="note">تُرفع نسخة من بياناتك إلى السحابة تلقائيًا عند كل تعديل وكلما فتحتِ التطبيق.</p>
+    <p class="note" id="gNote"></p>
+    <div class="row"><button class="primary" id="gBtn" hidden>الدخول بحساب Google</button></div>
+    <p class="err" id="gErr"></p>
+    <p class="note">رمز احتياطي: به أيضًا تستعيدين بياناتك على هاتف جديد.</p>
     <p class="code" id="rcCode" dir="ltr"></p>
     <div class="row"><button id="rcCopy" hidden>نسخ الرمز</button></div>
     <label for="rcIn">استرجاع البيانات برمز على هذا الهاتف</label>
@@ -248,7 +252,39 @@ async function fbAuth(code,create){
   const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+(create?'signUp':'signInWithPassword')+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:code.toLowerCase()+'@'+FB.dom,password:code,returnSecureToken:true})});
   const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'auth');
   return{uid:j.localId,id:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000-120000}}
-async function token(){if(tok&&tok.exp>Date.now())return tok;tok=await fbAuth(acct.code,false);return tok}
+// Google sign-in: Firebase SDK (popup, works in an installed Android app), loaded only when needed.
+// A separate app name keeps it apart from the «بثينة» app's own sign-in on this site.
+const FBCFG={apiKey:FB.key,authDomain:FB.proj+'.firebaseapp.com',projectId:FB.proj,appId:'1:162845559523:web:bcdc797d9406a8c3d093d6'};
+let fbm=null;
+async function sdk(){if(fbm)return fbm;const B='https://www.gstatic.com/firebasejs/13.5.1/';
+  const [a,m]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js')]);
+  const auth=m.getAuth(a.initializeApp(FBCFG,'ghayma'));await auth.authStateReady();fbm={auth,m};return fbm}
+const userTok=async u=>({uid:u.uid,id:await u.getIdToken(),exp:Date.now()+50*60000});
+async function token(){if(tok&&tok.exp>Date.now())return tok;
+  if(acct.google){try{const {auth}=await sdk(),u=auth.currentUser;if(u&&u.uid===acct.uid){tok=await userTok(u);return tok}}catch(e){if(!acct.code)throw e}
+    if(!acct.code)throw new Error('signed-out')}
+  tok=await fbAuth(acct.code,false);return tok}
+const codeOf=u=>{const p=u.providerData.find(x=>x.providerId==='password');return p&&p.email&&p.email.endsWith('@'+FB.dom)?p.email.split('@')[0].toUpperCase():null};
+const gmailOf=u=>(u.providerData.find(x=>x.providerId==='google.com')||{}).email||'';
+function merge(a,b){const m=new Map();[...a.p,...b.p].forEach(x=>{const o=m.get(x.s);if(!o||(!o.e&&x.e))m.set(x.s,{s:x.s,e:x.e||null})});
+  const r=clean(b);r.p=[...m.values()].sort((x,y)=>x.s<y.s?-1:1);if(!r.preg&&a.preg)r.preg=clean(a).preg;return r}
+async function googleIn(){
+  const {auth,m}=await sdk(),prov=new m.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  let u;
+  if(acct&&acct.code){// link Google to this phone's account, so the code and Google open the same data
+    const cur=auth.currentUser&&auth.currentUser.uid===acct.uid?auth.currentUser:(await m.signInWithEmailAndPassword(auth,acct.code.toLowerCase()+'@'+FB.dom,acct.code)).user;
+    try{u=(await m.linkWithPopup(cur,prov)).user}
+    catch(e){if(e.code==='auth/provider-already-linked')u=cur;
+      else if(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use'){const cr=m.GoogleAuthProvider.credentialFromError(e);if(!cr)throw e;u=(await m.signInWithCredential(auth,cr)).user}
+      else throw e}
+  }else u=(await m.signInWithPopup(auth,prov)).user;
+  let code=codeOf(u);
+  if(!code){code=newCode();try{await m.linkWithCredential(u,m.EmailAuthProvider.credential(code.toLowerCase()+'@'+FB.dom,code))}catch(e){code=null}}
+  const t=await userTok(u),c=await cloudGet(t);
+  if(c&&valid(c.data))S=hasData()&&u.uid!==(acct&&acct.uid)?merge(c.data,S):(c.t>localT()||!hasData()?clean(c.data):S);
+  acct={uid:u.uid,google:gmailOf(u)||'Google',code};tok=t;
+  try{localStorage.setItem(AKEY,JSON.stringify(acct));localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TKEY,String(Date.now()))}catch(e){}
+  render();await push()}
 const docUrl=uid=>'https://firestore.googleapis.com/v1/projects/'+FB.proj+'/databases/(default)/documents/users/'+uid+'/ghayma/state';
 async function cloudGet(t){const r=await fetch(docUrl(t.uid),{headers:{Authorization:'Bearer '+t.id}});if(r.status===404)return null;if(!r.ok)throw new Error('get');
   const f=(await r.json()).fields||{};return{data:JSON.parse(f.data.stringValue),t:+(f.t&&f.t.integerValue||0)}}
@@ -263,12 +299,14 @@ async function push(){if(!hasData()&&!acct)return;if(busy){again=true;return}bus
   busy=false;if(again){again=false;push()}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TKEY,String(Date.now()))}catch(e){}push()};
 function setSync(k){const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
-  const t={ok:'نسخة من بياناتك محفوظة في السحابة'+(lastUp?' (آخر رفع '+hm(lastUp)+')':'')+'، فلا تضيع بضياع الهاتف. رمز الاسترجاع في الإعدادات.',
+  const t={ok:'نسخة من بياناتك محفوظة في السحابة'+(lastUp?' (آخر رفع '+hm(lastUp)+')':'')+'، فلا تضيع بضياع الهاتف.'+(acct&&acct.google?'':' اربطيها بحساب Google من الإعدادات.'),
     local:'البيانات محفوظة في هذا الهاتف، وتُرفع نسخة منها إلى السحابة بعد تسجيل أول مطر.',
     err:'لم تُرفع النسخة الآن (ربما لا يوجد إنترنت). البيانات محفوظة في الهاتف وستُرفع تلقائيًا لاحقًا.',
     wait:'جارٍ رفع نسخة إلى السحابة…'}[k];
   const el=$('sync');if(el)el.textContent=t;codeUI()}
-function codeUI(){const el=$('rcCode');if(!el)return;el.textContent=acct?fmtCode(acct.code):'يظهر الرمز بعد تسجيل أول مطر.';$('rcCopy').hidden=!acct}
+function codeUI(){const el=$('rcCode');if(!el)return;const c=acct&&acct.code;el.textContent=c?fmtCode(c):'يظهر الرمز بعد تسجيل أول مطر.';$('rcCopy').hidden=!c;
+  $('gNote').textContent=acct&&acct.google?'بياناتك مرتبطة بحساب Google: '+acct.google+'. على هاتف جديد يكفي أن تضغطي «الدخول بحساب Google».':'اربطي بياناتك بحساب Google، فتستعيدينها على أي هاتف جديد بمجرد الدخول به، دون حفظ أي رمز.';
+  $('gBtn').hidden=!!(acct&&acct.google)}
 async function connect(){
   if(!acct){setSync(hasData()?'wait':'local');if(hasData())push();return}
   setSync('wait');
@@ -547,7 +585,7 @@ function dayTap(x){
   const d=parse(x.dataset.k);
   $('dayInfo').textContent=fmt(d)+': '+(lv?LV[lv]:'لا تقدير لهذا اليوم')+(lv==='low'?' (لا يوجد يوم آمن تمامًا)':'');
 }
-$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('rcErr').textContent='';$('rcIn').value='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع';codeUI();$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
+$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('rcErr').textContent='';$('gErr').textContent='';$('rcIn').value='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع';codeUI();$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
 $('sCancel').addEventListener('click',closeSheets);
 $('sSave').addEventListener('click',()=>{
   const c=+$('sCycle').value,l=+$('sLen').value;
@@ -569,6 +607,10 @@ $('bWipe').addEventListener('click',()=>{
   const b=$('bWipe');if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى لمسح كل شيء';return}
   S={p:[],cycle:28,len:5,dis:[],preg:null};save();closeSheets();render();
 });
+$('gBtn').addEventListener('click',async()=>{const b=$('gBtn');b.disabled=true;$('gErr').textContent='جارٍ الدخول…';
+  try{await googleIn();$('gErr').textContent='تم.';codeUI()}
+  catch(e){const k=e&&e.code||'';$('gErr').textContent=k==='auth/popup-closed-by-user'||k==='auth/cancelled-popup-request'?'':k==='auth/popup-blocked'?'المتصفح منع نافذة الدخول. اسمحي بالنوافذ المنبثقة ثم أعيدي المحاولة.':k==='auth/operation-not-allowed'?'الدخول بحساب Google غير مفعّل بعد.':'تعذّر الدخول، تأكدي من الإنترنت ثم أعيدي المحاولة.'}
+  finally{b.disabled=false}});
 $('rcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fmtCode(acct.code));$('rcErr').textContent='تم نسخ الرمز.'}catch(e){$('rcErr').textContent='انسخي الرمز يدويًا من الأعلى.'}});
 $('rcIn').addEventListener('input',()=>{$('rcErr').textContent='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع'});
 $('rcLoad').addEventListener('click',async()=>{
