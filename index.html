@@ -304,7 +304,7 @@ function setSync(k){const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
     err:'لم تُرفع النسخة الآن (ربما لا يوجد إنترنت). البيانات محفوظة في الهاتف وستُرفع تلقائيًا لاحقًا.',
     wait:'جارٍ رفع نسخة إلى السحابة…'}[k];
   const el=$('sync');if(el)el.textContent=t;codeUI()}
-function codeUI(){const el=$('rcCode');if(!el)return;const c=acct&&acct.code;el.textContent=c?fmtCode(c):'يظهر الرمز بعد تسجيل أول مطر.';$('rcCopy').hidden=!c;
+function codeUI(){const el=$('rcCode');if(!el)return;const c=acct&&acct.code;el.textContent=c?fmtCode(c):'يظهر الرمز بعد تسجيل أول مطر.';el.className=c?'code':'note';el.dir=c?'ltr':'rtl';$('rcCopy').hidden=!c;
   $('gNote').textContent=acct&&acct.google?'بياناتك مرتبطة بحساب Google: '+acct.google+'. على هاتف جديد يكفي أن تضغطي «الدخول بحساب Google».':'اربطي بياناتك بحساب Google، فتستعيدينها على أي هاتف جديد بمجرد الدخول به، دون حفظ أي رمز.';
   $('gBtn').hidden=!!(acct&&acct.google)}
 async function connect(){
