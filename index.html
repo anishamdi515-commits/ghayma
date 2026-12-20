@@ -198,6 +198,7 @@ textarea{min-height:90px;direction:ltr}
     <p class="note" id="gNote"></p>
     <div class="row"><button class="primary" id="gBtn" hidden>الدخول بحساب Google</button></div>
     <p class="err" id="gErr"></p>
+    <div class="row"><button id="outBtn" hidden>تسجيل الخروج</button></div>
     <p class="note">رمز احتياطي: به أيضًا تستعيدين بياناتك على هاتف جديد.</p>
     <p class="code" id="rcCode" dir="ltr"></p>
     <div class="row"><button id="rcCopy" hidden>نسخ الرمز</button></div>
@@ -306,7 +307,7 @@ function setSync(k){const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
   const el=$('sync');if(el)el.textContent=t;codeUI()}
 function codeUI(){const el=$('rcCode');if(!el)return;const c=acct&&acct.code;el.textContent=c?fmtCode(c):'يظهر الرمز بعد تسجيل أول مطر.';el.className=c?'code':'note';el.dir=c?'ltr':'rtl';$('rcCopy').hidden=!c;
   $('gNote').textContent=acct&&acct.google?'بياناتك مرتبطة بحساب Google: '+acct.google+'. على هاتف جديد يكفي أن تضغطي «الدخول بحساب Google».':'اربطي بياناتك بحساب Google، فتستعيدينها على أي هاتف جديد بمجرد الدخول به، دون حفظ أي رمز.';
-  $('gBtn').hidden=!!(acct&&acct.google)}
+  $('gBtn').hidden=!!(acct&&acct.google);$('outBtn').hidden=!acct}
 async function connect(){
   if(!acct){setSync(hasData()?'wait':'local');if(hasData())push();return}
   setSync('wait');
@@ -585,7 +586,7 @@ function dayTap(x){
   const d=parse(x.dataset.k);
   $('dayInfo').textContent=fmt(d)+': '+(lv?LV[lv]:'لا تقدير لهذا اليوم')+(lv==='low'?' (لا يوجد يوم آمن تمامًا)':'');
 }
-$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('rcErr').textContent='';$('gErr').textContent='';$('rcIn').value='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع';codeUI();$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
+$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('rcErr').textContent='';$('gErr').textContent='';$('outBtn').dataset.c='';$('outBtn').textContent='تسجيل الخروج';$('rcIn').value='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع';codeUI();$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
 $('sCancel').addEventListener('click',closeSheets);
 $('sSave').addEventListener('click',()=>{
   const c=+$('sCycle').value,l=+$('sLen').value;
@@ -611,6 +612,20 @@ $('gBtn').addEventListener('click',async()=>{const b=$('gBtn');b.disabled=true;$
   try{await googleIn();$('gErr').textContent='تم.';codeUI()}
   catch(e){const k=e&&e.code||'';$('gErr').textContent=k==='auth/popup-closed-by-user'||k==='auth/cancelled-popup-request'?'':k==='auth/popup-blocked'?'المتصفح منع نافذة الدخول. اسمحي بالنوافذ المنبثقة ثم أعيدي المحاولة.':k==='auth/operation-not-allowed'?'الدخول بحساب Google غير مفعّل بعد.':'تعذّر الدخول، تأكدي من الإنترنت ثم أعيدي المحاولة.'}
   finally{b.disabled=false}});
+// Sign out: upload the latest copy first; only then clear this phone, so nothing is lost.
+async function signOut(){
+  for(let i=0;busy&&i<50;i++)await new Promise(r=>setTimeout(r,100));
+  if(hasData())await cloudPut(await token());
+  try{if(fbm||acct.google)await (await sdk()).auth.signOut()}catch(e){}
+  acct=null;tok=null;lastUp=null;S={p:[],cycle:28,len:5,dis:[],preg:null};
+  try{[KEY,AKEY,TKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  render();setSync('local')}
+$('outBtn').addEventListener('click',async()=>{const b=$('outBtn');
+  if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى: تُحفظ نسخة ثم تُمسح البيانات من هذا الهاتف';return}
+  b.disabled=true;$('gErr').textContent='جارٍ حفظ آخر نسخة ثم الخروج…';
+  try{await signOut();closeSheets();$('gErr').textContent=''}
+  catch(e){tok=null;$('gErr').textContent='تعذّر رفع آخر نسخة، فلم أخرج حتى لا تضيع بياناتك. تأكدي من الإنترنت ثم أعيدي المحاولة.'}
+  finally{b.disabled=false;b.dataset.c='';b.textContent='تسجيل الخروج'}});
 $('rcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fmtCode(acct.code));$('rcErr').textContent='تم نسخ الرمز.'}catch(e){$('rcErr').textContent='انسخي الرمز يدويًا من الأعلى.'}});
 $('rcIn').addEventListener('input',()=>{$('rcErr').textContent='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع'});
 $('rcLoad').addEventListener('click',async()=>{
