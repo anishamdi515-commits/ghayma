@@ -56,7 +56,7 @@ button.d{border:0;min-height:0;padding:0;font:inherit;color:inherit;width:100%;c
 .grid .d{cursor:default}
 
 .d.today{outline:2px solid var(--main);outline-offset:-2px}
-.toggle{width:100%;margin-top:14px}
+.toggle{width:100%;margin-top:14px}.mpanel{margin-top:12px}.mpanel .stats{margin-bottom:2px}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:4px;vertical-align:-1px}
@@ -141,10 +141,17 @@ textarea{min-height:90px;direction:ltr}
     <button class="icon" id="next" aria-label="الشهر التالي">‹</button>
   </div>
   <div class="mscroll" id="mscroll" aria-label="الأشهر"></div>
-  <button class="toggle" id="toggle" aria-pressed="false">إظهار أيام الخطر</button>
+  <button class="toggle" id="monthMore" aria-expanded="false">تفاصيل هذا الشهر</button>
+  <div class="mpanel" id="monthPanel" hidden>
+    <div class="stats">
+      <div class="stat"><span>التبويض المتوقع</span><b id="ovDay">–</b></div>
+      <div class="stat"><span>متوسط طول الشهر</span><b id="mpCycle">–</b></div>
+    </div>
+    <button class="toggle" id="toggle" aria-pressed="false">إظهار أيام الخطر</button>
   <div class="lg" id="lg" hidden><span style="background:#e24b4a;color:#fff">عالٍ</span><span style="background:#ef9f27;color:#412402">متوسط</span><span style="background:#fac775;color:#412402">منخفض</span><span style="background:#97c459;color:#173404">منخفض جدًا</span></div>
-  <p class="note" id="dayInfo" style="font-weight:500;color:var(--ink)"></p>
   <p class="note" id="riskNote" hidden></p>
+  </div>
+  <p class="note" id="dayInfo" style="font-weight:500;color:var(--ink)"></p>
 </section>
 
 <details class="card more">
@@ -393,7 +400,9 @@ function render(){
       $('sub').innerHTML='المطر القادم متوقع'+(left>0?' بعد '+nd(left)+'':' اليوم')+'<strong></strong>';$('sub').querySelector('strong').textContent=fmt(nx);
     }
   }
-  $('toggle').hidden=m.pregNow;
+  $('monthMore').hidden=m.pregNow;if(m.pregNow&&!$('monthPanel').hidden)setPanel(false);
+  {const ovs=[...m.ov].sort().filter(k=>m.last&&k>=iso(m.last));$('ovDay').textContent=m.hasRisk&&ovs.length?fmtS(parse(ovs[0])):'–'}
+  $('mpCycle').textContent=m.hasPred?nd(m.avg):'–';
   if(m.pregNow){$('nxRange').textContent='متوقف أثناء الحمل';$('nxDays').textContent='يعود التوقع بعد تسجيل انتهاء الحمل من الإعدادات.';$('nxAcc').textContent=''}
   else if(m.waitingPost){$('nxRange').textContent='بعد أول مطر';$('nxDays').textContent='يعود التوقع حين يعود المطر بعد الحمل.';$('nxAcc').textContent=''}
   else if(!m.hasPred){$('nxRange').textContent='–';$('nxDays').textContent='سجّلي أول يوم مطر ليظهر التوقع.';$('nxAcc').textContent=''}
@@ -547,6 +556,9 @@ function step(n){const sc=$('mscroll'),c=sc.querySelector('[data-m="'+iso(ms(n))
 $('prev').addEventListener('click',()=>step(-1));
 $('next').addEventListener('click',()=>step(1));
 $('toggle').addEventListener('click',()=>{showRisk=!showRisk;riskUI(true)});
+function setPanel(open){$('monthPanel').hidden=!open;$('monthMore').setAttribute('aria-expanded',open);
+  $('monthMore').textContent=open?'إخفاء التفاصيل':'تفاصيل هذا الشهر';if(!open&&showRisk){showRisk=false;riskUI(true)}}
+$('monthMore').addEventListener('click',()=>setPanel($('monthPanel').hidden));
 let RK=null;
 function riskUI(fresh){
   const on=showRisk&&M&&M.hasRisk;
