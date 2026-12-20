@@ -199,20 +199,6 @@ textarea{min-height:90px;direction:ltr}
     <div class="row"><button class="primary" id="gBtn" hidden>الدخول بحساب Google</button></div>
     <p class="err" id="gErr"></p>
     <div class="row"><button id="outBtn" hidden>تسجيل الخروج</button></div>
-    <p class="note">رمز احتياطي: به أيضًا تستعيدين بياناتك على هاتف جديد.</p>
-    <p class="code" id="rcCode" dir="ltr"></p>
-    <div class="row"><button id="rcCopy" hidden>نسخ الرمز</button></div>
-    <label for="rcIn">استرجاع البيانات برمز على هذا الهاتف</label>
-    <input type="text" id="rcIn" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
-    <p class="err" id="rcErr"></p>
-    <div class="row"><button id="rcLoad">استرجاع</button></div>
-    <h2 style="margin-top:22px">نسخة احتياطية يدوية</h2>
-    <p class="note">نسخة إضافية للاحتياط: انسخي النص واحفظيه، ثم الصقيه هنا لاسترجاع البيانات.</p>
-    <div class="row"><button id="bCopy">نسخ البيانات</button></div>
-    <label for="bText">لصق نسخة احتياطية</label>
-    <textarea id="bText"></textarea>
-    <p class="err" id="bErr"></p>
-    <div class="row"><button id="bLoad">استرجاع</button></div>
     <div class="row"><button class="danger" id="bWipe">مسح كل البيانات</button></div>
   </div>
 </div>
@@ -242,9 +228,6 @@ const FB={key:'AIzaSyAY5EMIL1QKs46N8AX9D5OMYc0l-Mbq6TE',proj:'bothaina-9f4b4',do
 const AKEY='ghayma.acct',TKEY='ghayma.t';
 const CODE_AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function newCode(){let c='';while(c.length<12)for(const b of crypto.getRandomValues(new Uint8Array(32)))if(b<248&&c.length<12)c+=CODE_AB[b%31];return c}
-const cleanCode=x=>String(x||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/[^A-Z0-9]/g,'');
-const okCode=c=>c.length===12&&[...c].every(x=>CODE_AB.includes(x));
-const fmtCode=c=>c.match(/.{1,4}/g).join('-');
 let acct=null;try{acct=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
 let tok=null,busy=false,again=false,lastUp=null;
 const localT=()=>+(localStorage.getItem(TKEY)||0);
@@ -305,9 +288,9 @@ function setSync(k){const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
     err:'لم تُرفع النسخة الآن (ربما لا يوجد إنترنت). البيانات محفوظة في الهاتف وستُرفع تلقائيًا لاحقًا.',
     wait:'جارٍ رفع نسخة إلى السحابة…'}[k];
   const el=$('sync');if(el)el.textContent=t;codeUI()}
-function codeUI(){const el=$('rcCode');if(!el)return;const c=acct&&acct.code;el.textContent=c?fmtCode(c):'يظهر الرمز بعد تسجيل أول مطر.';el.className=c?'code':'note';el.dir=c?'ltr':'rtl';$('rcCopy').hidden=!c;
-  $('gNote').textContent=acct&&acct.google?'بياناتك مرتبطة بحساب Google: '+acct.google+'. على هاتف جديد يكفي أن تضغطي «الدخول بحساب Google».':'اربطي بياناتك بحساب Google، فتستعيدينها على أي هاتف جديد بمجرد الدخول به، دون حفظ أي رمز.';
-  $('gBtn').hidden=!!(acct&&acct.google);$('outBtn').hidden=!acct}
+function codeUI(){const g=$('gNote');if(!g)return;const on=!!(acct&&acct.google);
+  g.textContent=on?'بياناتك مرتبطة بحساب Google: '+acct.google+'. على هاتف جديد يكفي أن تضغطي «الدخول بحساب Google».':'اربطي بياناتك بحساب Google، فتستعيدينها على أي هاتف جديد بمجرد الدخول به.';
+  $('gBtn').hidden=on;$('outBtn').hidden=!on}
 async function connect(){
   if(!acct){setSync(hasData()?'wait':'local');if(hasData())push();return}
   setSync('wait');
@@ -586,7 +569,7 @@ function dayTap(x){
   const d=parse(x.dataset.k);
   $('dayInfo').textContent=fmt(d)+': '+(lv?LV[lv]:'لا تقدير لهذا اليوم')+(lv==='low'?' (لا يوجد يوم آمن تمامًا)':'');
 }
-$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('bErr').textContent='';$('rcErr').textContent='';$('gErr').textContent='';$('outBtn').dataset.c='';$('outBtn').textContent='تسجيل الخروج';$('rcIn').value='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع';codeUI();$('bText').value='';$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
+$('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('gErr').textContent='';$('outBtn').dataset.c='';$('outBtn').textContent='تسجيل الخروج';codeUI();$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
 $('sCancel').addEventListener('click',closeSheets);
 $('sSave').addEventListener('click',()=>{
   const c=+$('sCycle').value,l=+$('sLen').value;
@@ -594,22 +577,12 @@ $('sSave').addEventListener('click',()=>{
   if(!(l>=2&&l<=10)){$('sErr').textContent='أيام المطر بين 2 و10.';return}
   S.cycle=c;S.len=l;save();closeSheets();render();
 });
-$('bCopy').addEventListener('click',async()=>{
-  const txt=JSON.stringify({p:S.p,cycle:S.cycle,len:S.len,dis:S.dis||[],preg:S.preg||null});
-  try{await navigator.clipboard.writeText(txt);$('bErr').textContent='تم النسخ.'}catch(e){$('bText').value=txt;$('bErr').textContent='انسخي النص من المربع يدويًا.'}
-});
-$('bText').addEventListener('input',()=>$('bErr').textContent='');
-$('bLoad').addEventListener('click',()=>{
-  try{const r=JSON.parse($('bText').value);if(!Array.isArray(r.p)||!r.p.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)&&(!x.e||/^\d{4}-\d\d-\d\d$/.test(x.e))))throw 0;
-    S={p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:r.preg.end||null}:null};save();closeSheets();render()}
-  catch(e){$('bErr').textContent='النص غير صالح.'}
-});
 $('bWipe').addEventListener('click',()=>{
   const b=$('bWipe');if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى لمسح كل شيء';return}
   S={p:[],cycle:28,len:5,dis:[],preg:null};save();closeSheets();render();
 });
 $('gBtn').addEventListener('click',async()=>{const b=$('gBtn');b.disabled=true;$('gErr').textContent='جارٍ الدخول…';
-  try{await googleIn();$('gErr').textContent='تم.';codeUI()}
+  try{await googleIn();$('gErr').textContent='';codeUI()}
   catch(e){const k=e&&e.code||'';$('gErr').textContent=k==='auth/popup-closed-by-user'||k==='auth/cancelled-popup-request'?'':k==='auth/popup-blocked'?'المتصفح منع نافذة الدخول. اسمحي بالنوافذ المنبثقة ثم أعيدي المحاولة.':k==='auth/operation-not-allowed'?'الدخول بحساب Google غير مفعّل بعد.':'تعذّر الدخول، تأكدي من الإنترنت ثم أعيدي المحاولة.'}
   finally{b.disabled=false}});
 // Sign out: upload the latest copy first; only then clear this phone, so nothing is lost.
@@ -626,28 +599,14 @@ $('outBtn').addEventListener('click',async()=>{const b=$('outBtn');
   try{await signOut();closeSheets();$('gErr').textContent=''}
   catch(e){tok=null;$('gErr').textContent='تعذّر رفع آخر نسخة، فلم أخرج حتى لا تضيع بياناتك. تأكدي من الإنترنت ثم أعيدي المحاولة.'}
   finally{b.disabled=false;b.dataset.c='';b.textContent='تسجيل الخروج'}});
-$('rcCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fmtCode(acct.code));$('rcErr').textContent='تم نسخ الرمز.'}catch(e){$('rcErr').textContent='انسخي الرمز يدويًا من الأعلى.'}});
-$('rcIn').addEventListener('input',()=>{$('rcErr').textContent='';$('rcLoad').dataset.c='';$('rcLoad').textContent='استرجاع'});
-$('rcLoad').addEventListener('click',async()=>{
-  const c=cleanCode($('rcIn').value),b=$('rcLoad');
-  if(!okCode(c)){$('rcErr').textContent='الرمز 12 حرفًا ورقمًا، مثل ABCD-EFGH-JK23.';return}
-  if(acct&&acct.code===c){$('rcErr').textContent='هذا رمز هذا الهاتف نفسه.';return}
-  if(hasData()&&!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى: ستُستبدل بيانات هذا الهاتف';return}
-  b.disabled=true;$('rcErr').textContent='جارٍ الاسترجاع…';
-  try{const t=await fbAuth(c,false),d=await cloudGet(t);
-    if(!d||!valid(d.data)){$('rcErr').textContent='لا توجد بيانات محفوظة بهذا الرمز.';return}
-    acct={code:c,uid:t.uid};tok=t;localStorage.setItem(AKEY,JSON.stringify(acct));
-    S=clean(d.data);localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TKEY,String(d.t));lastUp=new Date(d.t);
-    setSync('ok');closeSheets();render()}
-  catch(e){$('rcErr').textContent=/INVALID|NOT_FOUND|PASSWORD/.test(e.message)?'الرمز غير صحيح.':'تعذّر الاتصال، تأكدي من الإنترنت ثم أعيدي المحاولة.'}
-  finally{b.disabled=false;b.dataset.c='';b.textContent='استرجاع'}
-});
 connect();
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 render();
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
 </body>
 </html>
