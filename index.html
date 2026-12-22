@@ -947,7 +947,7 @@ ar:{dir:'rtl',M:['جانفي','فيفري','مارس','أفريل','ماي','ج�
  s1:'ملخص وفق معايير FIGO 2018',par:'المعيار',val:'القيمة لدى المريضة',ref:'المرجع',
  lmp:'آخر طمث',cday:'اليوم {n} من الدورة الحالية',ago:'منذ {n} يوم',freq:'تواتر الدورة',fv:'الوسيط {md} يوم (المتوسط {mn}؛ المدى {a}–{b}؛ ن = {n})',freqR:'24–38 يوم',
  reg:'انتظام الدورة',rv:'الفرق بين أقصر دورة وأطولها: {d} يوم (ن = {n})',regR:'≤ 7–9 أيام حسب العمر',
- dur:'مدة النزف',dv:'الوسيط {md} يوم (المدى {a}–{b})',durR:'≤ 8 أيام',
+ dur:'مدة النزف',dv:'الوسيط {md} يوم (المدى {a}–{b})',dvL:'؛ النوبات التي تجاوزت 8 أيام: {n} من {t}',sep:'، ',durR:'≤ 8 أيام',
  vol:'كمية النزف (تقدير المريضة)',vv:'أيام غزيرة في {k} من النوبات المسجّلة (ن = {n})',vv0:'لا أيام غزيرة (ن = {n} من النوبات المسجّلة)',vn:'لم تُسجَّل الكمية',volR:'تقدير ذاتي',
  imb:'نزف بين الدورات',imbv:'عددها خلال 12 شهرًا: {n} ({d})',imbR:'لا يوجد',
  dys:'عسر الطمث',dysv:'ألم شديد في {k} من النوبات المسجّلة (ن = {n})',dysv0:'لا ألم شديد (ن = {n} من النوبات المسجّلة)',an:'؛ المسكنات: الوسيط {m} يوم لكل نوبة',dysR:'تقدير ذاتي',
@@ -964,7 +964,7 @@ fr:{dir:'ltr',M:['janvier','février','mars','avril','mai','juin','juillet','ao�
  s1:'Synthèse selon les critères FIGO 2018',par:'Paramètre',val:'Valeur chez la patiente',ref:'Référence',
  lmp:'Dernières règles (DDR)',cday:'J{n} du cycle en cours',ago:'il y a {n} j',freq:'Fréquence du cycle',fv:'médiane {md} j (moyenne {mn} ; extrêmes {a}–{b} ; n = {n} cycles)',freqR:'24–38 j',
  reg:'Régularité',rv:'écart entre cycle le plus court et le plus long : {d} j ({n} derniers cycles)',regR:'≤ 7–9 j selon l’âge',
- dur:'Durée des règles',dv:'médiane {md} j (extrêmes {a}–{b})',durR:'≤ 8 j',
+ dur:'Durée des règles',dv:'médiane {md} j (extrêmes {a}–{b})',dvL:' ; {n} épisode(s) sur {t} > 8 j',sep:', ',durR:'≤ 8 j',
  vol:'Abondance (selon la patiente)',vv:'jours abondants lors de {k} épisodes sur {n} renseignés',vv0:'aucun jour abondant ({n} épisodes renseignés)',vn:'abondance non renseignée',volR:'appréciation subjective',
  imb:'Saignements intermenstruels',imbv:'{n} épisode(s) sur 12 mois : {d}',imbR:'aucun',
  dys:'Dysménorrhée',dysv:'douleur sévère lors de {k} épisodes sur {n} renseignés',dysv0:'aucune douleur sévère ({n} épisodes renseignés)',an:' ; antalgiques : médiane {m} j par épisode',dysR:'appréciation subjective',
@@ -981,7 +981,7 @@ en:{dir:'ltr',M:['January','February','March','April','May','June','July','Augus
  s1:'Summary by FIGO 2018 parameters',par:'Parameter',val:'Patient value',ref:'Reference',
  lmp:'Last menstrual period (LMP)',cday:'cycle day {n} today',ago:'{n} d ago',freq:'Cycle frequency',fv:'median {md} d (mean {mn}; range {a}–{b}; n = {n} cycles)',freqR:'24–38 d',
  reg:'Regularity',rv:'shortest-to-longest variation: {d} d (last {n} cycles)',regR:'≤ 7–9 d by age',
- dur:'Duration of flow',dv:'median {md} d (range {a}–{b})',durR:'≤ 8 d',
+ dur:'Duration of flow',dv:'median {md} d (range {a}–{b})',dvL:'; {n} of {t} episodes > 8 d',sep:', ',durR:'≤ 8 d',
  vol:'Volume (patient-reported)',vv:'heavy days in {k} of {n} recorded episodes',vv0:'no heavy days ({n} recorded episodes)',vn:'volume not recorded',volR:'subjective',
  imb:'Intermenstrual bleeding',imbv:'{n} episode(s) in 12 months: {d}',imbR:'none',
  dys:'Dysmenorrhea',dysv:'severe pain in {k} of {n} recorded episodes',dysv0:'no severe pain ({n} recorded episodes)',an:'; analgesics: median {m} d per episode',dysR:'subjective',
@@ -1007,9 +1007,9 @@ function reportHTML(m,L){L=RL[L]?L:LANG;const R=RL[L],t=today(),f=(s,o)=>s.repla
   if(c12.length)row(R.freq,f(R.fv,{md:r1(median(c12)),mn:r1(c12.reduce((a,b)=>a+b,0)/c12.length),a:Math.min(...c12),b:Math.max(...c12),n:c12.length}),R.freqR,median(c12)<24||median(c12)>38);
   else row(R.freq,R.na,R.freqR,false);
   if(c12.length>=3){const v=Math.max(...c12)-Math.min(...c12);row(R.reg,f(R.rv,{d:v,n:c12.length}),R.regR,v>9)}else row(R.reg,R.na,R.regR,false);
-  if(durs.length)row(R.dur,f(R.dv,{md:r1(median(durs)),a:Math.min(...durs),b:Math.max(...durs)}).replace(Math.min(...durs)+'–'+Math.max(...durs),rg(Math.min(...durs),Math.max(...durs))),R.durR,Math.max(...durs)>8);else row(R.dur,R.na,R.durR,false);
+  if(durs.length){const nL=durs.filter(v=>v>8).length;let dv=f(R.dv,{md:r1(median(durs)),a:Math.min(...durs),b:Math.max(...durs)}).replace(Math.min(...durs)+'–'+Math.max(...durs),rg(Math.min(...durs),Math.max(...durs)));if(nL)dv=dv.replace(/\)$/,f(R.dvL,{n:nL,t:durs.length})+')');row(R.dur,dv,R.durR,nL>0)}else row(R.dur,R.na,R.durR,false);
   const fl=inf.filter(x=>x.f>0);row(R.vol,fl.length?f(fl.some(x=>x.f===3)?R.vv:R.vv0,{k:fl.filter(x=>x.f===3).length,n:fl.length}):R.vn,R.volR,fl.length>=2&&fl.filter(x=>x.f===3).length>=2);
-  const im12=inter.filter(x=>diff(parse(x.s),t)<=365);row(R.imb,im12.length?f(R.imbv,{n:im12.length,d:im12.map(x=>fd(parse(x.s))).join(', ')}):R.imbR,R.imbR,im12.length>0);
+  const im12=inter.filter(x=>diff(parse(x.s),t)<=365);row(R.imb,im12.length?f(R.imbv,{n:im12.length,d:im12.map(x=>fd(parse(x.s))).join(R.sep)}):R.imbR,R.imbR,im12.length>0);
   const pl=inf.filter(x=>x.p>=0),mdays=inf.filter(x=>x.med>0).map(x=>x.med);
   row(R.dys,pl.length||mdays.length?(pl.length?f(pl.some(x=>x.p===3)?R.dysv:R.dysv0,{k:pl.filter(x=>x.p===3).length,n:pl.length}):R.na)+(mdays.length?f(R.an,{m:r1(median(mdays))}):''):R.na,R.dysR,pl.filter(x=>x.p===3).length>=2||(mdays.length>=2&&median(mdays)>=3));
   if(lmp&&!m.pregNow&&!(S.x&&S.x.bf)&&cd-1>=90)row(R.amen,f(R.amenv,{n:cd-1}),R.amenR,true);
@@ -1024,7 +1024,7 @@ function reportHTML(m,L){L=RL[L]?L:LANG;const R=RL[L],t=today(),f=(s,o)=>s.repla
    +'<p style="font-size:12px;color:#444;margin:6px 0 0">'+R.src+'</p>'
    +H2(R.s1)+'<table style="border-collapse:collapse;width:100%;font-size:13px"><tr>'+[R.par,R.val,R.ref].map(h=>'<th style="'+TD+';background:#f0f0f0;text-align:start">'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table>'
    +H2(R.s2)+(eps.length?'<table style="border-collapse:collapse;width:100%;font-size:12px"><tr>'+R.h.map(h=>'<th style="'+TD+';background:#f0f0f0">'+h+'</th>').join('')+'</tr>'+er+'</table>':'<p>'+R.na+'</p>')
-   +H2(R.s3)+'<p style="margin:0;font-size:13px">'+(pk?f(R.pv,{l:pk.map(k=>R.P[k]).join(', ')}):R.pn)+'</p>'
+   +H2(R.s3)+'<p style="margin:0;font-size:13px">'+(pk?f(R.pv,{l:pk.map(k=>R.P[k]).join(R.sep)}):R.pn)+'</p>'
    +H2(R.s4)+'<ul style="margin:0;padding-inline-start:18px;font-size:11.5px;color:#444">'+R.meth.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
 const TD='border:1px solid #bbb;padding:5px 7px;vertical-align:top';
 const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.append(x)});
