@@ -42,6 +42,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #7f77dd;outline-offse
 .d.o{visibility:hidden}
 button.d{border:0;min-height:0;padding:0;font:inherit;color:inherit;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .opts{display:grid;gap:10px}
+.sym{margin-top:14px}.sym p{margin:10px 0 6px;font-size:13px;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{flex:1;min-height:38px;padding:0 8px;font-size:14px}
+.chips button.on{background:var(--main);color:#fff;border-color:transparent}
 .d.fut{opacity:.45}
 .d.on.fut,.d.on,.d.pred.fut{opacity:1}
 .d.rain{background:var(--rain);color:var(--rainInk);font-weight:500}
@@ -172,7 +175,13 @@ textarea{min-height:90px;direction:ltr}
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dyTitle">
     <h2 id="dyTitle"></h2>
     <div class="opts" id="dyOpts"></div>
-    <div class="row"><button id="dyCancel">إلغاء</button></div>
+    <div class="sym" id="dySym" hidden>
+      <p>الكمية (اختياري)</p>
+      <div class="chips" data-f="f"><button type="button" data-v="1">خفيفة</button><button type="button" data-v="2">متوسطة</button><button type="button" data-v="3">غزيرة</button></div>
+      <p>الألم (اختياري)</p>
+      <div class="chips" data-f="p"><button type="button" data-v="0">لا يوجد</button><button type="button" data-v="1">خفيف</button><button type="button" data-v="2">متوسط</button><button type="button" data-v="3">شديد</button></div>
+    </div>
+    <div class="row"><button id="dyCancel">إغلاق</button></div>
   </div>
 </div>
 <div class="sheet" id="sheetDate" hidden>
@@ -262,7 +271,7 @@ async function token(){if(tok&&tok.exp>Date.now())return tok;
 const codeOf=u=>{const p=u.providerData.find(x=>x.providerId==='password');return p&&p.email&&p.email.endsWith('@'+FB.dom)?p.email.split('@')[0].toUpperCase():null};
 const gmailOf=u=>(u.providerData.find(x=>x.providerId==='google.com')||{}).email||'';
 function merge(a,b){const m=new Map();[...a.p,...b.p].forEach(x=>{const o=m.get(x.s);if(!o||(!o.e&&x.e))m.set(x.s,{s:x.s,e:x.e||null})});
-  const r=clean(b);r.p=[...m.values()].sort((x,y)=>x.s<y.s?-1:1);if(!r.preg&&a.preg)r.preg=clean(a).preg;return r}
+  const r=clean(b);r.p=[...m.values()].sort((x,y)=>x.s<y.s?-1:1);r.sym={...cleanSym(a.sym),...r.sym};if(!r.preg&&a.preg)r.preg=clean(a).preg;return r}
 // iPhone home-screen apps can't get an answer back from a sign-in window, so there the whole
 // page goes to Google and comes back here with an ID token (no other site's storage involved).
 const GCID='162845559523-96cd33d1kjb1gclrm15e52ggutmr3r5a.apps.googleusercontent.com';
@@ -312,8 +321,9 @@ async function cloudPut(t){const now=localT()||Date.now();
 function nextWin(){try{const m=model(),t=today();if(m.pregNow||m.waitingPost||!m.hasPred||!m.next)return null;
   const open=S.p.length&&!S.p[S.p.length-1].e&&diff(parse(S.p[S.p.length-1].s),t)<=10;
   let nx=m.next;if(!open)while(nx<=t)nx=add(nx,m.avg);
-  return{a:iso(add(nx,-m.margin)),b:iso(add(nx,m.margin)),avg:Math.round(m.avg)}}catch(e){return null}}
-function clean(r){return{p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
+  return{a:iso(add(nx,-m.margin)),b:iso(add(nx,m.margin)),avg:Math.round(m.avg),last:iso(m.last)}}catch(e){return null}}
+const cleanSym=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-400).forEach(k=>{const v=o[k]||{},x={};if([1,2,3].includes(v.f))x.f=v.f;if([0,1,2,3].includes(v.p))x.p=v.p;if('f' in x||'p' in x)r[k]=x});return r};
+function clean(r){return{sym:cleanSym(r.sym),p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
 const valid=r=>r&&Array.isArray(r.p)&&r.p.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)&&(!x.e||/^\d{4}-\d\d-\d\d$/.test(x.e)));
 async function ensureAcct(){if(acct)return;const c=newCode();tok=await fbAuth(c,true);acct={code:c,uid:tok.uid};localStorage.setItem(AKEY,JSON.stringify(acct))}
 async function push(){if(!hasData()&&!acct)return;if(busy){again=true;return}busy=true;setSync('wait');
@@ -422,6 +432,10 @@ function model(){
   const longP=closed.filter(x=>x.d>8);
   if(longP.length){const lp=longP[longP.length-1];if(longP.length>=2||lp.d>14)A(3,'d'+lp.s,'المطر يطول أكثر من 8 أيام'+(longP.length>=2?' بشكل متكرر ('+tm(longP.length)+' مؤخرًا).':' (استمر '+nd(lp.d)+').'));else if(closed.slice(-3).includes(lp))A(2,'d'+lp.s,'استمر المطر الأخير '+nd(lp.d)+'، والطبيعي 8 أيام أو أقل.')}
   const shortP=closed.slice(-4).filter(x=>x.d<=2);if(shortP.length>=2)A(1,'q'+shortP[shortP.length-1].s,'المطر قصير جدًا (يومان أو أقل) في '+shortP.length+' من آخر الأشهر.');
+  {const sy=S.sym||{},per=S.p.filter(x=>!inter.includes(x)).slice(-3).map(x=>{const e=x.e||iso(t),ds=Object.keys(sy).filter(k=>k>=x.s&&k<=e);return{s:x.s,heavy:ds.filter(k=>sy[k].f===3).length,pain:ds.some(k=>sy[k].p===3)}});
+    const pn=per.filter(x=>x.pain);if(pn.length>=2)A(2,'pn'+pn[pn.length-1].s,'الألم الشديد تكرر مع المطر ('+pn.length+' من آخر 3 مرات). يستحسن أن تذكريه للطبيب، فلا يلزمك تحمّل ألم يعيق يومك.');
+    const hv=per.filter(x=>x.heavy>=1),hl=per.filter(x=>x.heavy>=4);
+    if(hl.length||hv.length>=2){const x=(hl.length?hl:hv).slice(-1)[0];A(2,'hv'+x.s,(hl.length?'كان المطر غزيرًا '+nd(x.heavy)+'.':'المطر الغزير تكرر ('+hv.length+' من آخر 3 مرات).')+' إن احتجتِ تغيير الحماية كل ساعة أو ساعتين، أو شعرتِ بتعب ودوخة، فراجعي الطبيب.')}}
   const recentInter=inter.filter(x=>diff(parse(x.s),t)<=183);
   if(recentInter.length){const x=recentInter[recentInter.length-1];A(recentInter.length>=2?3:2,'g'+x.s,'نزل مطر بين موعدين'+(recentInter.length>=2?' أكثر من مرة خلال 6 أشهر.':' ('+fmtS(parse(x.s))+').'))}
   const ab=r6.filter(c=>c<24||c>38);
@@ -573,9 +587,14 @@ function openDay(k){
   const prior=S.p.some(x=>x.s<k&&diff(parse(x.s),parse(k))<=15);
   const opts=i>=0?[['s','بدأ المطر هنا'],['e','توقف المطر هنا'],['r','إزالة هذا اليوم'],['x','حذف هذا المطر كله']]:[['s','بدأ المطر هنا']].concat(prior?[['e','توقف المطر هنا']]:[]).concat([['a','يوم مطر فقط']]);
   $('dyOpts').innerHTML=opts.map(([a,t])=>'<button type="button" data-a="'+a+'"'+(a==='s'?' class="primary"':a==='x'?' class="danger"':'')+'>'+t+'</button>').join('');
+  $('dySym').hidden=i<0;symUI();
   $('sheetDay').hidden=false;
 }
 $('dyCancel').addEventListener('click',closeSheets);
+function symUI(){const v=(S.sym||{})[dk]||{};document.querySelectorAll('#dySym .chips').forEach(c=>c.querySelectorAll('button').forEach(b=>b.classList.toggle('on',v[c.dataset.f]===+b.dataset.v)))}
+$('dySym').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||!dk)return;const f=b.closest('.chips').dataset.f,v=+b.dataset.v;
+  S.sym=S.sym||{};const o={...(S.sym[dk]||{})};if(o[f]===v)delete o[f];else o[f]=v;
+  if('f' in o||'p' in o)S.sym[dk]=o;else delete S.sym[dk];save();symUI();render()});
 $('dyOpts').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b||!dk)return;const a=b.dataset.a,k=dk,t=iso(today());let msg='';
   if(a==='x'){if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى للتأكيد';return}S.p.splice(inP(k),1);msg='حُذف هذا المطر'}

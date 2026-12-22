@@ -16,6 +16,12 @@ export function due(win, today, sent = {}) {
   if (!win || !ok(win.a) || !ok(win.b) || !ok(today)) return null;
   let a = P(win.a), b = P(win.b);
   const t = P(today), avg = Math.max(15, Math.min(60, Math.round(+win.avg) || 28));
+  // Late: 5 days past the usual date with no new rain logged since (the app updates "last" when she logs).
+  if (ok(win.last) && t === P(win.last) + (avg + 5) * D) {
+    const key = 'late:' + win.last;
+    if (sent && sent[key]) return null;
+    return { key, title: 'غيمة', body: 'تأخّر المطر 5 أيام عن موعده المعتاد. إن بدأ فسجّليه في غيمة.' };
+  }
   // If the app was not opened for a while, follow the usual length for at most two more months.
   for (let k = 0; b < t && k < 2; k++) { a += avg * D; b += avg * D; }
   const kind = t === a - 2 * D ? 'pre' : t === a ? 'start' : null;
