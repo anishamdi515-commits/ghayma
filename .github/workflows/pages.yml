@@ -3,28 +3,76 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 7 * * *'   # every morning, 8:00 in Tunis (GitHub may run it a little later)
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test alert to every phone that turned alerts on'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   deploy:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
     steps:
       - uses: actions/checkout@v4
       - run: mkdir site && cp index.html manifest.json sw.js icon-192.png icon-512.png site/
+      - uses: actions/setup-node@v4
+        if: env.FIREBASE_SA != ''
+        with:
+          node-version: 22
+      - name: Publish the alerts key
+        if: env.FIREBASE_SA != ''
+        run: cd scripts && npm ci --no-audit --no-fund && node notify.mjs key ../site/push.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  alerts:
+    needs: deploy
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.test) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: alerts
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: env.FIREBASE_SA != ''
+        with:
+          node-version: 22
+      - name: Send alerts
+        if: env.FIREBASE_SA != ''
+        run: cd scripts && npm ci --no-audit --no-fund && node notify.mjs ${{ inputs.test && 'test' || 'send' }}
+      - name: Keep the daily schedule alive
+        # GitHub pauses daily jobs in a repository with no commit for 60 days.
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( ($(date +%s) - last) / 86400 )) -ge 45 ]; then
+            date -u +%F > .keepalive
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .keepalive && git commit -m "Keep the daily alerts running" && git push
+          fi

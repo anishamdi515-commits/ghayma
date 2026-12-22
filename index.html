@@ -200,6 +200,10 @@ textarea{min-height:90px;direction:ltr}
     <h2 style="margin-top:22px">الحمل</h2>
     <p class="note" id="pgNote"></p>
     <div class="row"><button id="pgBtn"></button></div>
+    <h2 style="margin-top:22px">التنبيهات</h2>
+    <p class="note" id="nNote"></p>
+    <div class="row"><button class="primary" id="nBtn">تفعيل التنبيهات</button></div>
+    <p class="err" id="nErr"></p>
     <h2 style="margin-top:22px">الحفظ والاسترجاع</h2>
     <p class="note">تُرفع نسخة من بياناتك إلى السحابة تلقائيًا عند كل تعديل وكلما فتحتِ التطبيق.</p>
     <p class="note" id="gNote"></p>
@@ -302,8 +306,13 @@ const docUrl=uid=>'https://firestore.googleapis.com/v1/projects/'+FB.proj+'/data
 async function cloudGet(t){const r=await fetch(docUrl(t.uid),{headers:{Authorization:'Bearer '+t.id}});if(r.status===404)return null;if(!r.ok)throw new Error('get');
   const f=(await r.json()).fields||{};return{data:JSON.parse(f.data.stringValue),t:+(f.t&&f.t.integerValue||0)}}
 async function cloudPut(t){const now=localT()||Date.now();
-  const r=await fetch(docUrl(t.uid),{method:'PATCH',headers:{Authorization:'Bearer '+t.id,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(clean(S))},t:{integerValue:String(now)},v:{integerValue:'1'}}})});
+  const r=await fetch(docUrl(t.uid),{method:'PATCH',headers:{Authorization:'Bearer '+t.id,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(clean(S))},t:{integerValue:String(now)},v:{integerValue:'1'},win:{stringValue:JSON.stringify(nextWin())}}})});
   if(!r.ok)throw new Error('put')}
+// The next likely rain, for the daily alerts: same window as the top card.
+function nextWin(){try{const m=model(),t=today();if(m.pregNow||m.waitingPost||!m.hasPred||!m.next)return null;
+  const open=S.p.length&&!S.p[S.p.length-1].e&&diff(parse(S.p[S.p.length-1].s),t)<=10;
+  let nx=m.next;if(!open)while(nx<=t)nx=add(nx,m.avg);
+  return{a:iso(add(nx,-m.margin)),b:iso(add(nx,m.margin)),avg:Math.round(m.avg)}}catch(e){return null}}
 function clean(r){return{p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
 const valid=r=>r&&Array.isArray(r.p)&&r.p.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)&&(!x.e||/^\d{4}-\d\d-\d\d$/.test(x.e)));
 async function ensureAcct(){if(acct)return;const c=newCode();tok=await fbAuth(c,true);acct={code:c,uid:tok.uid};localStorage.setItem(AKEY,JSON.stringify(acct))}
@@ -320,6 +329,35 @@ function setSync(k){const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 function codeUI(){const g=$('gNote');if(!g)return;const on=!!(acct&&acct.google);
   g.textContent=on?'بياناتك مرتبطة بحساب Google: '+acct.google+'. على هاتف جديد يكفي أن تضغطي «الدخول بحساب Google».':'اربطي بياناتك بحساب Google، فتستعيدينها على أي هاتف جديد بمجرد الدخول به.';
   $('gBtn').hidden=on;$('outBtn').hidden=!on}
+// Alerts: this phone's push address is saved in users/<uid>/ghayma/push-<phone>; a daily job sends them.
+const NKEY='ghayma.notify',DKEY='ghayma.dev';
+const devId=()=>{let d=localStorage.getItem(DKEY);if(!d){d=Math.random().toString(36).slice(2,12);localStorage.setItem(DKEY,d)}return d};
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const nOn=()=>localStorage.getItem(NKEY)==='1'&&canPush()&&Notification.permission==='granted';
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const NOTE_OFF='تنبيه صباحي قبل موعد المطر المتوقع بيومين، وآخر في أول يوم منه.';
+const NERR={ios:'على الآيفون تعمل التنبيهات فقط حين تُفتح غيمة من أيقونتها على الشاشة الرئيسية، ومع iOS 16.4 أو أحدث.',nosupport:'هذا المتصفح لا يدعم التنبيهات.',denied:'التنبيهات ممنوعة لغيمة. اسمحي بها من إعدادات الهاتف ثم حاولي مجددًا.',nokey:'التنبيهات غير جاهزة بعد. حاولي لاحقًا.'};
+function nUI(){const b=$('nBtn');if(!b)return;const on=nOn();
+  b.textContent=on?'إيقاف التنبيهات':'تفعيل التنبيهات';b.classList.toggle('primary',!on);
+  $('nNote').textContent=on?'التنبيهات مفعّلة على هذا الهاتف: صباحًا قبل موعد المطر المتوقع بيومين، وفي أول يوم منه.':NOTE_OFF}
+async function pushPut(t,fields){const q=Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&');
+  const r=await fetch(docUrl(t.uid).replace(/state$/,'push-'+devId())+'?'+q,{method:'PATCH',headers:{Authorization:'Bearer '+t.id,'Content-Type':'application/json'},body:JSON.stringify({fields})});
+  if(!r.ok)throw new Error('put')}
+async function nEnable(){
+  if(!canPush())throw new Error(/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'nosupport');
+  if(await Notification.requestPermission()!=='granted')throw new Error('denied');
+  const k=await fetch('push.json',{cache:'no-store'});if(!k.ok)throw new Error('nokey');
+  const key=(await k.json()).key,reg=await navigator.serviceWorker.ready;
+  const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  await ensureAcct();
+  await pushPut(await token(),{on:{booleanValue:true},sub:{stringValue:JSON.stringify(sub)},tz:{stringValue:Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Tunis'},t:{integerValue:String(Date.now())}});
+  localStorage.setItem(NKEY,'1');
+  await cloudPut(await token());
+  try{await reg.showNotification('غيمة',{body:'تم تفعيل التنبيهات.',icon:'icon-192.png',lang:'ar',dir:'rtl',tag:'ghayma'})}catch(e){}}
+async function nDisable(quiet){localStorage.removeItem(NKEY);
+  try{const s=await (await navigator.serviceWorker.ready).pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+  if(acct)try{await pushPut(await token(),{on:{booleanValue:false},sub:{stringValue:''}})}catch(e){if(!quiet)throw e}}
 async function connect(){
   if(!acct){setSync(hasData()?'wait':'local');if(hasData())push();return}
   setSync('wait');
@@ -624,10 +662,15 @@ $('gBtn').addEventListener('click',async()=>{const b=$('gBtn');b.disabled=true;$
 async function signOut(){
   for(let i=0;busy&&i<50;i++)await new Promise(r=>setTimeout(r,100));
   if(hasData())await cloudPut(await token());
+  if(localStorage.getItem(NKEY))await nDisable(true);
   try{if(fbm||acct.google)await (await sdk()).auth.signOut()}catch(e){}
   acct=null;tok=null;lastUp=null;S={p:[],cycle:28,len:5,dis:[],preg:null};
   try{[KEY,AKEY,TKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}
-  render();setSync('local')}
+  render();setSync('local');nUI()}
+$('nBtn').addEventListener('click',async()=>{const b=$('nBtn');$('nErr').textContent='';b.disabled=true;
+  try{nOn()?await nDisable():await nEnable()}catch(e){$('nErr').textContent=NERR[e.message]||'تعذّر الآن. تأكدي من الإنترنت وحاولي مجددًا.'}
+  b.disabled=false;nUI()});
+nUI();
 $('outBtn').addEventListener('click',async()=>{const b=$('outBtn');
   if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى: تُحفظ نسخة ثم تُمسح البيانات من هذا الهاتف';return}
   b.disabled=true;$('gErr').textContent='جارٍ حفظ آخر نسخة ثم الخروج…';
