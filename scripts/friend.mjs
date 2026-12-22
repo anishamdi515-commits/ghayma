@@ -63,3 +63,31 @@ export function friendly({ win, today, changedMs, nowMs = Date.now(), lastFriend
   const m = new Date(P(today)).getUTCMonth(), se = lat < 0 ? FLIP[SEASON[m]] : SEASON[m];
   return out('season-' + se, null, choose(tips.season[se], 'season-' + se, today, recent));
 }
+
+// Reminders she turned on in «المزيد»: separate from the one friendly message a day.
+const RT = {
+  appt: [t => 'تذكير: عندك موعد غدًا الساعة ' + t + '.', t => 'غدًا موعدك الساعة ' + t + '. غيمة تذكّرك.'],
+  pads: [() => 'تذكير لطيف: تأكدي من وجود ما تحتاجينه قبل الأيام القادمة.', () => 'الأيام القادمة قريبة. هل كل ما تحتاجينه جاهز؟'],
+  bse: [() => 'تذكيرك الشهري الصغير من غيمة.', () => 'حان تذكيرك الشهري. خطواته في غيمة.'],
+  cx: [() => 'حان موعد فحصك الدوري. احجزي موعدًا متى ناسبك.', () => 'تذكير: فحصك الدوري مستحق هذا الشهر.'],
+  pn: [() => 'تذكير: حان موعد فحصك بعد الولادة.', () => 'غيمة تذكّرك بفحص ما بعد الولادة هذه الأيام.'],
+};
+const vary = (kind, key, arg) => { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0; const l = RT[kind]; return l[h % l.length](arg); };
+export function reminders({ data, win, today, hour, sent = {} }) {
+  const x = (data && data.x) || {}, out = [], t = P(today);
+  const add = (kind, key, arg) => { if (!sent[key]) out.push({ kind: 'rem-' + kind, key, title: 'غيمة', body: vary(kind, key, arg) }); };
+  for (const a of Array.isArray(x.appt) ? x.appt : []) {
+    if (!a || typeof a.at !== 'string' || !ok(a.at.slice(0, 10))) continue;
+    if (P(a.at.slice(0, 10)) - D === t && hour >= 18) add('appt', 'appt:' + a.at, a.at.slice(11, 16));
+  }
+  if (hour < 8) return out;
+  if (x.pads && win && ok(win.a) && t === P(win.a) - 4 * D) add('pads', 'pads:' + win.a);
+  if (x.bse && win && ok(win.last) && t === P(win.last) + ((+win.len || 5) + 3) * D) add('bse', 'bse:' + win.last);
+  if (x.cx && /^\d{4}-\d\d$/.test(x.cx.last) && [3, 5, 10].includes(+x.cx.y)) {
+    const [y, m] = x.cx.last.split('-').map(Number), due = new Date(Date.UTC(y + +x.cx.y, m - 1, 1)).toISOString().slice(0, 10);
+    if (t >= P(due)) add('cx', 'cx:' + due);
+  }
+  const pe = data && data.preg && data.preg.end;
+  if (ok(pe) && t === P(pe) + 42 * D) add('pn', 'pn:' + pe);
+  return out;
+}

@@ -8,7 +8,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import * as webpush from 'web-push';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { due, dayIn, pick, TEXTS } from './due.mjs';
-import { friendly, hourIn } from './friend.mjs';
+import { friendly, hourIn, reminders } from './friend.mjs';
 const tips = JSON.parse(readFileSync(new URL('../tips.json', import.meta.url), 'utf8'));
 
 const [mode, out] = process.argv.slice(2);
@@ -88,6 +88,8 @@ for (const d of docs) {
     if (!msg) await d.ref.update(extra);
     else await deliver(d, p, msg, extra);
   }
+  // Reminders she turned on in «المزيد» (appointment, supplies, monthly self-check, screening, after birth).
+  for (const r of reminders({ data, win, today, hour, sent: p.sent || {} })) await deliver(d, p, r, {});
   // Her own daily reminder, at the hour she chose (sent up to 2 hours late if GitHub runs late).
   const ph = +p.pillH;
   if (p.on && p.pillOn && hour >= ph && hour < ph + 3 && p.pillDay !== today) {

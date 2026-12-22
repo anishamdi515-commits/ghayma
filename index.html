@@ -119,6 +119,13 @@ textarea{min-height:90px;direction:ltr}
 .yr span{font-size:11px;color:var(--mute);width:48px;flex:none}.yr i{width:6px;height:10px;border-radius:2px;background:var(--pred);flex:none}.yr i.r{background:var(--main)}
 .res{display:grid;gap:6px;margin-top:8px}.res button{text-align:start}
 .qada{display:flex;align-items:center;gap:8px;margin-top:8px}.qada button{min-height:34px;padding:0 12px}
+.mx details{border-top:1px solid var(--line);padding:10px 0}.mx summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
+.mini{list-style:none;padding:0;margin:8px 0 0;font-size:14px}.mini li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}.mini button{min-height:32px;padding:0 10px}
+.steps{padding-inline-start:20px;margin:8px 0 0}.steps li{margin-bottom:6px}
+.breath{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0}.bc{width:70px;height:70px;border-radius:50%;background:var(--rain);transition:transform 5s ease-in-out}.bc.in{transform:scale(1.8)}
+.moodcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.moodcal i{aspect-ratio:1;border-radius:6px;background:var(--pred);font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.m0{background:#5dcaa5!important;color:#04342c!important}.m1{background:#b4b2a9!important;color:#2c2c2a!important}.m2{background:#ef9f27!important;color:#412402!important}.m3{background:#85b7eb!important;color:#042c53!important}.m4{background:#e24b4a!important;color:#fff!important}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0}.chk input{width:22px;height:22px;min-height:0}
 .code{font:700 20px/1.4 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;margin:8px 0;user-select:all}
 </style>
 </head>
@@ -152,7 +159,8 @@ textarea{min-height:90px;direction:ltr}
   <div id="fMood" hidden><p class="fq">كيف تشعرين اليوم؟</p><div class="chips" data-f="m" id="moodChips"><button type="button" data-v="0">بخير</button><button type="button" data-v="1">متعبة</button><button type="button" data-v="2">متوترة</button><button type="button" data-v="3">حزينة</button><button type="button" data-v="4">متضايقة</button></div></div>
   <p class="fx" id="fMoodReply" hidden></p>
   <div id="fRam" hidden><p class="fx" id="ramText"></p><div class="qada" id="qadaRow" hidden><button type="button" id="qPlus">قضيتُ يومًا</button><button type="button" id="qMinus">تراجع</button></div></div>
-  <div class="row"><button type="button" id="jOpen">مفكرة اليوم</button></div>
+  <p class="fx" id="fKind" hidden></p>
+  <div class="row"><button type="button" id="jOpen">مفكرة اليوم</button><button type="button" id="mOpen">المزيد</button></div>
 </section>
 <section class="card">
   <div class="nav">
@@ -215,11 +223,49 @@ textarea{min-height:90px;direction:ltr}
       <div class="chips" data-f="m"><button type="button" data-v="0">بخير</button><button type="button" data-v="1">متعبة</button><button type="button" data-v="2">متوترة</button><button type="button" data-v="3">حزينة</button><button type="button" data-v="4">متضايقة</button></div>
       <p>النوم</p>
       <div class="chips" data-f="sl"><button type="button" data-v="0">جيد</button><button type="button" data-v="1">متقطع</button><button type="button" data-v="2">قليل</button></div>
+      <p>ساعات النوم</p>
+      <div class="chips" data-f="hs"><button type="button" data-v="0">أقل من 6</button><button type="button" data-v="1">6 إلى 7</button><button type="button" data-v="2">7 إلى 9</button><button type="button" data-v="3">أكثر</button></div>
       <p>صداع</p>
       <div class="chips" data-f="h"><button type="button" data-v="0">لا</button><button type="button" data-v="1">نعم</button></div>
     </div>
     <p class="note" id="jNote">اختياري تمامًا. مع الأشهر تُظهر غيمة ما يتكرر قبل المطر.</p>
     <div class="row"><button id="jClose">إغلاق</button></div>
+  </div>
+</div>
+<div class="sheet" id="sheetMore" hidden>
+  <div class="panel mx" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">المزيد</h2>
+    <p class="note" style="margin-top:0">كل ما هنا اختياري. التذكيرات تعمل فقط إن شغّلتِها، ومع تفعيل التنبيهات.</p>
+    <details><summary>ماء اليوم</summary>
+      <div class="qada"><button type="button" id="wMinus" aria-label="أقل">−</button><b id="wNum">0</b><span id="wGoal"></span><button type="button" id="wPlus">+ كوب</button></div><p class="note" id="wNote"></p></details>
+    <details><summary>مسكّن اليوم</summary>
+      <div class="row"><input id="medName" placeholder="اسم الدواء (اختياري)" autocomplete="off"><button type="button" id="medAdd" style="flex:0 0 auto">سجّلي</button></div><ul class="mini" id="medList"></ul></details>
+    <details><summary>تمارين خفيفة لأيام المطر</summary><ol class="steps" id="exList"></ol><p class="src" id="exSrc"></p></details>
+    <details><summary>تنفّس هادئ</summary><div class="breath"><div class="bc" id="bCircle"></div><p id="bText" style="margin:0">دقيقتان من التنفّس البطيء تهدّئ الجسم.</p></div><div class="row"><button type="button" id="bStart">ابدئي</button></div><p class="src">المصدر: NHS</p></details>
+    <details><summary>أطعمة مفيدة لهذه الأيام</summary><ul class="steps" id="foodList"></ul><p class="src" id="foodSrc"></p></details>
+    <details><summary>مزاج الشهر</summary><div class="moodcal" id="moodCal"></div><p class="note"><span class="m0" style="padding:0 6px;border-radius:4px">بخير</span> <span class="m1" style="padding:0 6px;border-radius:4px">متعبة</span> <span class="m2" style="padding:0 6px;border-radius:4px">متوترة</span> <span class="m3" style="padding:0 6px;border-radius:4px">حزينة</span> <span class="m4" style="padding:0 6px;border-radius:4px">متضايقة</span></p></details>
+    <details><summary>ملاحظات صوتية</summary><p class="note" style="margin-top:0">تبقى على هذا الهاتف فقط، دقيقتان لكل ملاحظة، ولا تُرفع إلى السحابة.</p><div class="row"><button type="button" id="vRec">تسجيل</button></div><p class="err" id="vErr"></p><ul class="mini" id="vList"></ul></details>
+    <details><summary>حقيبة أيام المطر</summary><div id="bag"></div><div class="row"><input id="bagIn" placeholder="أضيفي شيئًا" autocomplete="off"><button type="button" id="bagAdd" style="flex:0 0 auto">إضافة</button></div></details>
+    <details><summary>مواعيد وتذكيرات</summary>
+      <p class="note" style="margin-top:0">موعد عند الطبيبة: يصلك تذكير مساء اليوم السابق.</p>
+      <div class="row"><input type="datetime-local" id="apIn"><button type="button" id="apAdd" style="flex:0 0 auto">إضافة</button></div><ul class="mini" id="apList"></ul>
+      <label class="chk"><input type="checkbox" id="xPads"> تذكير بالفوط قبل الموعد المتوقع بـ4 أيام</label>
+      <label class="chk"><input type="checkbox" id="xBse"> تذكير شهري بالفحص الذاتي بعد المطر</label>
+      <ul class="steps" id="bseSteps"></ul><p class="src" id="bseSrc"></p>
+      <p class="note">الفحص الدوري لعنق الرحم: آخر فحص والمدة التي نصح بها الطبيب.</p>
+      <div class="row"><input type="month" id="cxLast" aria-label="آخر فحص"><select id="cxYears" aria-label="كل كم سنة"><option value="3">كل 3 سنوات</option><option value="5">كل 5 سنوات</option><option value="10">كل 10 سنوات</option></select></div>
+      <div class="row"><button type="button" id="cxSave">حفظ</button></div><p class="note" id="cxNote"></p></details>
+    <details><summary>الوزن (اختياري)</summary><div class="row"><input type="number" id="wtIn" step="0.1" min="25" max="250" inputmode="decimal" placeholder="كغ"><button type="button" id="wtAdd" style="flex:0 0 auto">حفظ</button></div><ul class="mini" id="wtList"></ul></details>
+    <details><summary>أوضاع خاصة</summary>
+      <label class="chk"><input type="checkbox" id="xTtc"> أخطط للحمل: تُعرض الأيام الأنسب بدل أيام الخطر</label>
+      <label class="chk"><input type="checkbox" id="xBf"> أرضع الآن: قد يتأخر المطر، فيتوقف التوقع وتنبيهات التأخر</label>
+      <p class="note" id="specNote"></p></details>
+    <details><summary>عدّاد على أيقونة التطبيق</summary><label class="chk"><input type="checkbox" id="xBadge"> أظهري عدد الأيام الباقية على أيقونة غيمة</label><p class="note" id="badgeNote"></p></details>
+    <details><summary>أخبري شخصًا</summary><p class="note" style="margin-top:0">رسالة قصيرة ترسلينها أنتِ، من واتساب أو غيره.</p><div class="row"><button type="button" id="shareBtn">إرسال رسالة</button></div></details>
+    <details><summary>ملخص السنة</summary><div id="yearSum"></div></details>
+    <details><summary>أسئلة شائعة</summary><div id="faq"></div></details>
+    <details><summary>نسخة احتياطية في ملف</summary><p class="note" style="margin-top:0">ملف بكل بياناتك تحتفظين به، ويمكن استرجاعه لاحقًا.</p><div class="row"><button type="button" id="bkDown">تنزيل الملف</button><button type="button" id="bkUp">استرجاع من ملف</button></div><input type="file" id="bkFile" accept="application/json,.json" hidden><p class="note" id="bkNote"></p></details>
+    <div class="row" style="margin-top:12px"><button id="mClose">إغلاق</button></div>
   </div>
 </div>
 <div class="sheet" id="sheetDate" hidden>
@@ -328,7 +374,7 @@ async function token(){if(tok&&tok.exp>Date.now())return tok;
 const codeOf=u=>{const p=u.providerData.find(x=>x.providerId==='password');return p&&p.email&&p.email.endsWith('@'+FB.dom)?p.email.split('@')[0].toUpperCase():null};
 const gmailOf=u=>(u.providerData.find(x=>x.providerId==='google.com')||{}).email||'';
 function merge(a,b){const m=new Map();[...a.p,...b.p].forEach(x=>{const o=m.get(x.s);if(!o||(!o.e&&x.e))m.set(x.s,{s:x.s,e:x.e||null})});
-  const r=clean(b);r.p=[...m.values()].sort((x,y)=>x.s<y.s?-1:1);r.sym={...cleanSym(a.sym),...r.sym};r.j={...cleanJ(a.j),...r.j};if(!r.city&&a.city)r.city=cleanCity(a.city);if(!r.preg&&a.preg)r.preg=clean(a).preg;return r}
+  const r=clean(b);r.p=[...m.values()].sort((x,y)=>x.s<y.s?-1:1);r.sym={...cleanSym(a.sym),...r.sym};r.j={...cleanJ(a.j),...r.j};{const ax=cleanX(a.x);r.x.w={...ax.w,...r.x.w};r.x.wt={...ax.wt,...r.x.wt};r.x.med={...ax.med,...r.x.med};if(!r.x.appt.length)r.x.appt=ax.appt}if(!r.city&&a.city)r.city=cleanCity(a.city);if(!r.preg&&a.preg)r.preg=clean(a).preg;return r}
 // iPhone home-screen apps can't get an answer back from a sign-in window, so there the whole
 // page goes to Google and comes back here with an ID token (no other site's storage involved).
 const GCID='162845559523-96cd33d1kjb1gclrm15e52ggutmr3r5a.apps.googleusercontent.com';
@@ -375,14 +421,22 @@ async function cloudPut(t){const now=localT()||Date.now();
   const r=await fetch(docUrl(t.uid),{method:'PATCH',headers:{Authorization:'Bearer '+t.id,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(clean(S))},t:{integerValue:String(now)},v:{integerValue:'1'},win:{stringValue:JSON.stringify(nextWin())}}})});
   if(!r.ok)throw new Error('put')}
 // The next likely rain, for the daily alerts: same window as the top card.
-function nextWin(){try{const m=model(),t=today();if(m.pregNow)return{preg:true};if(m.waitingPost||!m.hasPred||!m.next)return null;
+function nextWin(){try{const m=model(),t=today();if(m.pregNow)return{preg:true};if(S.x&&S.x.bf)return{bf:true};if(m.waitingPost||!m.hasPred||!m.next)return null;
   const open=S.p.length&&!S.p[S.p.length-1].e&&diff(parse(S.p[S.p.length-1].s),t)<=10;
   let nx=m.next;if(!open)while(nx<=t)nx=add(nx,m.avg);
   return{a:iso(add(nx,-m.margin)),b:iso(add(nx,m.margin)),avg:Math.round(m.avg),last:iso(m.last),len:m.len,rn:regInfo(m).n,heavy:!!m.heavyRep}}catch(e){return null}}
 const cleanSym=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-400).forEach(k=>{const v=o[k]||{},x={};if([1,2,3].includes(v.f))x.f=v.f;if([0,1,2,3].includes(v.p))x.p=v.p;if('f' in x||'p' in x)r[k]=x});return r};
-const cleanJ=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-500).forEach(k=>{const v=o[k]||{},x={};if([0,1,2,3,4].includes(v.m))x.m=v.m;if([0,1,2].includes(v.sl))x.sl=v.sl;if([0,1].includes(v.h))x.h=v.h;if(Object.keys(x).length)r[k]=x});return r};
+const cleanJ=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-500).forEach(k=>{const v=o[k]||{},x={};if([0,1,2,3,4].includes(v.m))x.m=v.m;if([0,1,2].includes(v.sl))x.sl=v.sl;if([0,1].includes(v.h))x.h=v.h;if([0,1,2,3].includes(v.hs))x.hs=v.hs;if(Object.keys(x).length)r[k]=x});return r};
 const cleanCity=c=>c&&typeof c.n==='string'&&isFinite(c.lat)&&isFinite(c.lon)?{n:c.n.slice(0,80),lat:+c.lat,lon:+c.lon}:null;
-function clean(r){return{j:cleanJ(r.j),city:cleanCity(r.city),ram:!!r.ram,qada:r.qada&&typeof r.qada==='object'?Object.fromEntries(Object.entries(r.qada).filter(([k,v])=>/^\d{4}$/.test(k)&&v>=0&&v<=60).map(([k,v])=>[k,Math.round(v)])):{},trust:typeof r.trust==='string'?r.trust.slice(0,40):'',cheer:+r.cheer||0,sym:cleanSym(r.sym),p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
+const isoK=k=>/^\d{4}-\d\d-\d\d$/.test(k),numMap=(o,lo,hi,n)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>isoK(k)&&typeof v==='number'&&v>=lo&&v<=hi).sort().slice(-n));
+function cleanX(x){x=x&&typeof x==='object'?x:{};const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  return{w:numMap(x.w,0,30,120),wt:numMap(x.wt,25,250,200),
+    med:Object.fromEntries(Object.entries(x.med&&typeof x.med==='object'?x.med:{}).filter(([k,v])=>isoK(k)&&Array.isArray(v)).sort().slice(-200).map(([k,v])=>[k,v.slice(0,10).map(m=>({n:str(m&&m.n,40),t:str(m&&m.t,5)}))])),
+    appt:(Array.isArray(x.appt)?x.appt:[]).filter(a=>a&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(a.at)).slice(-30).map(a=>({at:a.at})),
+    bag:Array.isArray(x.bag)?x.bag.filter(b=>b&&typeof b.n==='string').slice(0,30).map(b=>({n:b.n.slice(0,40),ok:!!b.ok})):null,
+    pads:!!x.pads,bse:!!x.bse,ttc:!!x.ttc,bf:!!x.bf,
+    cx:x.cx&&/^\d{4}-\d\d$/.test(x.cx.last)&&[3,5,10].includes(+x.cx.y)?{last:x.cx.last,y:+x.cx.y}:null}}
+function clean(r){return{x:cleanX(r.x),j:cleanJ(r.j),city:cleanCity(r.city),ram:!!r.ram,qada:r.qada&&typeof r.qada==='object'?Object.fromEntries(Object.entries(r.qada).filter(([k,v])=>/^\d{4}$/.test(k)&&v>=0&&v<=60).map(([k,v])=>[k,Math.round(v)])):{},trust:typeof r.trust==='string'?r.trust.slice(0,40):'',cheer:+r.cheer||0,sym:cleanSym(r.sym),p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
 const valid=r=>r&&Array.isArray(r.p)&&r.p.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)&&(!x.e||/^\d{4}-\d\d-\d\d$/.test(x.e)));
 async function ensureAcct(){if(acct)return;const c=newCode();tok=await fbAuth(c,true);acct={code:c,uid:tok.uid};localStorage.setItem(AKEY,JSON.stringify(acct))}
 async function push(){if(!hasData()&&!acct)return;if(busy){again=true;return}busy=true;setSync('wait');
@@ -496,6 +550,8 @@ function model(){
     const pn=per.filter(x=>x.pain);if(pn.length>=2)A(2,'pn'+pn[pn.length-1].s,'الألم الشديد تكرر مع المطر ('+pn.length+' من آخر 3 مرات). يستحسن أن تذكريه للطبيب، فلا يلزمك تحمّل ألم يعيق يومك.');
     const hv=per.filter(x=>x.heavy>=1),hl=per.filter(x=>x.heavy>=4);
     if(hl.length||hv.length>=2){heavyRep=true;const x=(hl.length?hl:hv).slice(-1)[0];A(2,'hv'+x.s,(hl.length?'كان المطر غزيرًا '+nd(x.heavy)+'.':'المطر الغزير تكرر ('+hv.length+' من آخر 3 مرات).')+' الغزارة المتكررة قد تُنقص الحديد، فالعدس والخضار الورقية مفيدة، واسألي الطبيب عن تحليل دم للحديد. وإن احتجتِ تغيير الحماية كل ساعة أو ساعتين، أو شعرتِ بتعب ودوخة، فراجعي الطبيب.')}}
+  {const md=(S.x&&S.x.med)||{},per2=S.p.filter(x=>!inter.includes(x)).slice(-2).map(x=>Object.keys(md).filter(k=>k>=x.s&&k<=(x.e||iso(add(parse(x.s),7)))&&md[k].length).length);
+    if(per2.length===2&&per2.every(n=>n>=3)){const x=S.p[S.p.length-1];A(2,'md'+x.s,'احتجتِ المسكّنات 3 أيام أو أكثر في آخر مرتين من المطر. إن كان الألم يعيق يومك أو لا تنفع المسكنات، فالأفضل مراجعة الطبيب.')}}
   const recentInter=inter.filter(x=>diff(parse(x.s),t)<=183);
   if(recentInter.length){const x=recentInter[recentInter.length-1];A(recentInter.length>=2?3:2,'g'+x.s,'نزل مطر بين موعدين'+(recentInter.length>=2?' أكثر من مرة خلال 6 أشهر.':' ('+fmtS(parse(x.s))+').'))}
   const ab=r6.filter(c=>c<24||c>38);
@@ -505,7 +561,7 @@ function model(){
     else if(c<24||c>38)A(2,'f'+k,'جاء المطر بعد '+c+' يومًا، والطبيعي من 24 إلى 38.')}
   if(pregNow){const pb=S.p.filter(x=>parse(x.s)>add(PG,14));if(pb.length)A(3,'pb'+pb[pb.length-1].s,'سُجّل نزول دم أثناء الحمل، وهذا يستدعي الاتصال بالطبيب.')}
   else if(range6>9)A(range6>20?3:2,'v'+iso(last),'الأشهر غير منتظمة: من '+Math.min(...r6)+' إلى '+Math.max(...r6)+' يومًا.');
-  if(last&&!openRaw&&!pregNow&&!waitingPost){const since=diff(last,t)+1,late=diff(add(last,avg),t);
+  if(last&&!openRaw&&!pregNow&&!waitingPost&&!(S.x&&S.x.bf)){const since=diff(last,t)+1,late=diff(add(last,avg),t);
     if(since>=90)A(3,'a'+iso(last),'لم ينزل المطر منذ '+nd(since)+'.');
     else if(n>=1&&late>=5)A(late>21?3:2,'x'+iso(last),'تأخّر المطر '+nd(late)+' عن موعده. قد يكون حملًا، واختبار الحمل المنزلي يعطي نتيجة موثوقة غالبًا من الآن.')}
   const seen=S.dis||[];
@@ -562,7 +618,7 @@ function render(){
   cm.hidden=!ct;cm.textContent=ct;
   $('stCycle').textContent=m.hasPred?nd(m.avg)+'':'–';$('stLen').textContent=nd(m.len)+'';
   M=m;drawStack();
-  try{friendUI(m);yearUI(m);const pt=patterns(m);$('pat').hidden=!pt;if(pt)$('pat').textContent='يتكرر قبل المطر: '+pt.join('، ')+'. هذا شائع، ويفيد ذكره للطبيب إن أزعجك.'}catch(e){}
+  try{friendUI(m);yearUI(m);badge(m);const pt=patterns(m);$('pat').hidden=!pt;if(pt)$('pat').textContent='يتكرر قبل المطر: '+pt.join('، ')+'. هذا شائع، ويفيد ذكره للطبيب إن أزعجك.'}catch(e){}
   riskUI();
   const list=S.p.map((x,i)=>({x,i})).reverse();
   $('hist').innerHTML=list.length?list.map(({x,i})=>{
@@ -579,7 +635,7 @@ function openDate(mode,i){
   else{const p=S.p[i];$('dTitle').textContent='تعديل';$('dStart').value=p.s;$('dStart').disabled=false;$('dEnd').value=p.e||'';$('endWrap').hidden=false;$('delRow').hidden=false;$('dDel').textContent='حذف هذا الشهر';$('dDel').dataset.c=''}
   $('sheetDate').hidden=false;$('sheetDate').dataset.mode=mode;
 }
-function closeSheets(){$('sheetDate').hidden=true;$('sheetSet').hidden=true;$('sheetDay').hidden=true;$('sheetJ').hidden=true}
+function closeSheets(){$('sheetDate').hidden=true;$('sheetSet').hidden=true;$('sheetDay').hidden=true;$('sheetJ').hidden=true;$('sheetMore').hidden=true}
 
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const d=parse(S.p[+b.dataset.i].s);view=new Date(d.getFullYear(),d.getMonth(),1);render();$('mscroll').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});$('dayInfo').textContent='المسي أي يوم لتعديله'});
 $('dCancel').addEventListener('click',closeSheets);
@@ -708,7 +764,7 @@ function riskUI(fresh){
     if(!RK.length&&M.cyc.length)RK.push([iso(M.cyc[0]),iso(add(M.cyc[0],M.avg-1))]);
   }
   $('mscroll').querySelectorAll('.d[data-k]').forEach(d=>{const k=d.dataset.k;d.classList.toggle('on',!!RK&&RK.some(([x,y])=>k>=x&&k<=y))});
-  $('toggle').textContent=showRisk?'إخفاء أيام الخطر':'إظهار أيام الخطر';
+  {const tt=S.x&&S.x.ttc;$('toggle').textContent=(showRisk?'إخفاء ':'إظهار ')+(tt?'الأيام الأنسب للحمل':'أيام الخطر')}
   $('toggle').setAttribute('aria-pressed',showRisk);
   $('lg').hidden=!on;
   const rn=$('riskNote');rn.hidden=!showRisk;rn.textContent=!on?'المسي يوم بداية آخر مطر أولًا.':M.cycles.length<3?'تقريبي فقط، ويصبح أدق مع كل شهر تسجّلينه.':'لا يوجد يوم بلا خطر تمامًا.';
@@ -719,7 +775,7 @@ function dayTap(x){
   if(!showRisk)return;
   const lv=['rain','pred','hi','risk','mid','low'].find(c=>x.classList.contains(c));
   const d=parse(x.dataset.k);
-  $('dayInfo').textContent=fmt(d)+': '+(lv?LV[lv]:'لا تقدير لهذا اليوم')+(lv==='low'?' (لا يوجد يوم آمن تمامًا)':'');
+  $('dayInfo').textContent=fmt(d)+': '+(lv?(S.x&&S.x.ttc&&lv!=='rain'&&lv!=='pred'?LV[lv].replace('خطر','فرصة حمل'):LV[lv]):'لا تقدير لهذا اليوم')+(lv==='low'&&!(S.x&&S.x.ttc)?' (لا يوجد يوم آمن تمامًا)':'');
 }
 $('openSet').addEventListener('click',()=>{pgUI();$('sCycle').value=S.cycle;$('sLen').value=S.len;$('sErr').textContent='';$('gErr').textContent='';$('outBtn').dataset.c='';$('outBtn').textContent='تسجيل الخروج';codeUI();$('bWipe').dataset.c='';$('bWipe').textContent='مسح كل البيانات';$('sheetSet').hidden=false});
 $('sCancel').addEventListener('click',closeSheets);
@@ -792,6 +848,8 @@ function friendUI(m){const t=today(),seed=dayNo(t),ph=phaseOf(m,t);if(!TIPS){$('
   if(S.city)weather().then(w=>{const x=wxTip(w,seed);if(x){fw.textContent=x.t+(x.s?' (المصدر: '+x.s+')':'');fw.hidden=false}});
   const ms=milestone(regInfo(m).n),fc=$('fCheer');
   if(ms>(S.cheer||0)){fc.textContent=pickD(TIPS.cheer,ms).t.replace('{n}',ms);fc.dataset.ms=ms;fc.hidden=false}else fc.hidden=true;
+  {const fk=$('fKind'),kw=ph==='rain'?pickD(TIPS.kind,seed):null;fk.hidden=!kw;if(kw)fk.textContent=kw.t}
+  if(S.x&&S.x.ttc&&!m.pregNow){const tt=pickD(TIPS.ttc,seed);if(tt&&seed%3===0){$('fTip').textContent=tt.t;$('fSrc').textContent='المصدر: '+tt.s}}
   const mood=(S.j||{})[iso(t)]||{};
   $('fMood').hidden=!(ph==='rain'&&mood.m===undefined);
   const rp=$('fMoodReply');if(ph==='rain'&&mood.m!==undefined){const r=pickD(TIPS.mood[mood.m],seed);rp.textContent=r?r.t:'';rp.hidden=!r}else rp.hidden=true;
@@ -888,6 +946,93 @@ $('repBtn').addEventListener('click',async()=>{const n=$('repNote'),b=$('repBtn'
     n.textContent='التقرير جاهز في التنزيلات. احفظيه أو أرسليه للطبيب.'}
   catch(e){document.body.style.zoom=z;n.textContent='تعذّر إنشاء التقرير الآن. تأكدي من الإنترنت وحاولي مجددًا.'}
   b.disabled=false});
+
+// ---------- «المزيد»: optional tools, all kept in S.x ----------
+const X=()=>{S.x=S.x||{};return S.x};
+const saveX=()=>{save();moreUI();render()};
+function moreUI(){if($('sheetMore').hidden)return;const x=X(),t=today(),k=iso(t),m=M||model(),ph=phaseOf(m,t);
+  // water
+  const w=(x.w||{})[k]||0,hot=(()=>{try{const v=JSON.parse(localStorage.getItem(WXK)||'null');return v&&v.tmax>=32}catch(e){return false}})(),goal=hot?10:8;
+  $('wNum').textContent=w;$('wGoal').textContent='من '+goal+' أكواب';$('wNote').textContent=(hot?'الجو حار اليوم، فزيدي قليلًا. ':'')+'يُنصح بـ6 إلى 8 أكواب في اليوم. (المصدر: NHS)';
+  // medicine
+  const md=x.med||{},days=Object.keys(md).sort().reverse().slice(0,7);
+  $('medList').innerHTML=days.flatMap(d=>md[d].map((v,i)=>'<li><span>'+fmtS(parse(d))+(v.t?' '+v.t:'')+' · '+esc(v.n||'مسكّن')+'</span><button type="button" data-d="'+d+'" data-i="'+i+'">حذف</button></li>')).join('')||'<li class="note">لا شيء مسجل.</li>';
+  // exercises, foods
+  if(TIPS){$('exList').innerHTML=TIPS.exercise.map(e=>'<li>'+esc(e.t)+'</li>').join('');$('exSrc').textContent=TIPS.exerciseSrc;
+    const f=TIPS.food[ph||'after'];$('foodList').innerHTML=f.t.map(y=>'<li>'+esc(y)+'</li>').join('');$('foodSrc').textContent='مناسبة '+({rain:'لأيام المطر',after:'للأيام بعد المطر',middle:'لمنتصف الشهر',before:'للأيام قبل المطر'}[ph||'after'])+'. المصدر: '+f.s;
+    $('bseSteps').innerHTML=TIPS.bse.t.map(y=>'<li>'+esc(y)+'</li>').join('');$('bseSrc').textContent='خطوات الفحص الذاتي. المصدر: '+TIPS.bse.s;
+    $('faq').innerHTML=TIPS.faq.map(q=>'<p style="margin:10px 0 2px;font-weight:500">'+esc(q.q)+'</p><p class="note" style="margin:0">'+esc(q.a)+(q.s?' (المصدر: '+q.s+')':'')+'</p>').join('')}
+  // mood calendar: last 28 days
+  const J=S.j||{};let mc='';for(let i=27;i>=0;i--){const d=add(t,-i),v=J[iso(d)];mc+='<i'+(v&&v.m!==undefined?' class="m'+v.m+'"':'')+'>'+d.getDate()+'</i>'}$('moodCal').innerHTML=mc;
+  // bag
+  const bag=x.bag||[['فوط',0],['مسكّن',0],['منديل مبلل',0],['ملابس داخلية إضافية',0],['كيس صغير',0],['ماء',0]].map(([n])=>({n,ok:false}));
+  $('bag').innerHTML=bag.map((b,i)=>'<label class="chk"><input type="checkbox" data-i="'+i+'"'+(b.ok?' checked':'')+'> '+esc(b.n)+'</label>').join('');
+  // appointments
+  const ap=(x.appt||[]).slice().sort((a,b)=>a.at<b.at?-1:1);$('apList').innerHTML=ap.map(a=>'<li><span>'+fmt(parse(a.at.slice(0,10)))+' '+a.at.slice(11)+(a.at.slice(0,10)<k?' (مضى)':'')+'</span><button type="button" data-at="'+a.at+'">حذف</button></li>').join('');
+  $('xPads').checked=!!x.pads;$('xBse').checked=!!x.bse;$('xTtc').checked=!!x.ttc;$('xBf').checked=!!x.bf;
+  if(x.cx){$('cxLast').value=x.cx.last;$('cxYears').value=String(x.cx.y)}
+  $('cxNote').textContent=(x.cx?'الفحص القادم: '+cxDue(x.cx).slice(0,7)+'. ':'')+(TIPS?TIPS.cx:'');
+  // weight
+  const wt=x.wt||{},wk=Object.keys(wt).sort().reverse().slice(0,8);$('wtList').innerHTML=wk.map(d=>'<li><span>'+fmtS(parse(d))+' '+parse(d).getFullYear()+'</span><b>'+wt[d]+' كغ</b></li>').join('');
+  // special modes
+  const sp=[];if(x.ttc&&TIPS)sp.push(TIPS.ttc[0].t+' (المصدر: NHS)');if(S.preg&&S.preg.end&&diff(parse(S.preg.end),t)<=180&&TIPS){const a=add(parse(S.preg.end),42),b=add(parse(S.preg.end),56);sp.push(TIPS.postnatal+' موعده التقريبي: '+fmtS(a)+' إلى '+fmtS(b)+'. (المصدر: NHS)')}
+  $('specNote').textContent=sp.join(' ');
+  $('xBadge').checked=localStorage.getItem('ghayma.badge')==='1';$('badgeNote').textContent='setAppBadge' in navigator?'يعمل حين تكون غيمة مثبتة على الشاشة الرئيسية، وعلى الآيفون بعد السماح بالتنبيهات.':'هاتفك أو متصفحك لا يدعم الأرقام على الأيقونة.';
+  $('shareBtn').textContent=S.trust?'إرسال رسالة إلى '+S.trust:'إرسال رسالة';
+  yearSum(m);vList()}
+function cxDue(c){const [y,mo]=c.last.split('-').map(Number);return iso(new Date(y+c.y,mo-1,1))}
+$('mOpen').addEventListener('click',()=>{$('sheetMore').hidden=false;moreUI()});
+$('mClose').addEventListener('click',()=>{$('sheetMore').hidden=true;render()});
+$('wPlus').addEventListener('click',()=>{const x=X(),k=iso(today());x.w={...(x.w||{}),[k]:Math.min(30,((x.w||{})[k]||0)+1)};saveX()});
+$('wMinus').addEventListener('click',()=>{const x=X(),k=iso(today());x.w={...(x.w||{}),[k]:Math.max(0,((x.w||{})[k]||0)-1)};saveX()});
+$('medAdd').addEventListener('click',()=>{const x=X(),k=iso(today()),n=new Date();x.med={...(x.med||{})};x.med[k]=[...(x.med[k]||[]),{n:$('medName').value.trim().slice(0,40),t:pad(n.getHours())+':'+pad(n.getMinutes())}];$('medName').value='';saveX()});
+$('medList').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const x=X(),d=b.dataset.d;x.med[d]=x.med[d].filter((_,i)=>i!==+b.dataset.i);if(!x.med[d].length)delete x.med[d];saveX()});
+let bT=null;$('bStart').addEventListener('click',()=>{const c=$('bCircle'),tx=$('bText'),b=$('bStart');if(bT){clearInterval(bT);bT=null;c.classList.remove('in');tx.textContent='أحسنتِ.';b.textContent='ابدئي';return}
+  let n=0;b.textContent='إيقاف';const step=()=>{if(n>=24){clearInterval(bT);bT=null;c.classList.remove('in');tx.textContent='أحسنتِ. دقيقتان من الهدوء.';b.textContent='ابدئي';return}c.classList.toggle('in',n%2===0);tx.textContent=n%2===0?'شهيق من الأنف… 1 2 3 4 5':'زفير من الفم… 1 2 3 4 5';n++};step();bT=setInterval(step,5000)});
+$('bag').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;const x=X();const bag=x.bag||[['فوط'],['مسكّن'],['منديل مبلل'],['ملابس داخلية إضافية'],['كيس صغير'],['ماء']].map(([n])=>({n,ok:false}));bag[+i].ok=e.target.checked;x.bag=bag;save()});
+$('bagAdd').addEventListener('click',()=>{const v=$('bagIn').value.trim();if(!v)return;const x=X();x.bag=[...(x.bag||[['فوط'],['مسكّن'],['منديل مبلل'],['ملابس داخلية إضافية'],['كيس صغير'],['ماء']].map(([n])=>({n,ok:false}))),{n:v.slice(0,40),ok:false}];$('bagIn').value='';saveX()});
+$('apAdd').addEventListener('click',()=>{const v=$('apIn').value;if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v))return;const x=X();x.appt=[...(x.appt||[]),{at:v.slice(0,16)}];$('apIn').value='';saveX()});
+$('apList').addEventListener('click',e=>{const b=e.target.closest('button[data-at]');if(!b)return;const x=X();x.appt=(x.appt||[]).filter(a=>a.at!==b.dataset.at);saveX()});
+[['xPads','pads'],['xBse','bse'],['xTtc','ttc'],['xBf','bf']].forEach(([id,f])=>$(id).addEventListener('change',()=>{X()[f]=$(id).checked;saveX()}));
+$('cxSave').addEventListener('click',()=>{const v=$('cxLast').value;const x=X();x.cx=/^\d{4}-\d\d$/.test(v)?{last:v,y:+$('cxYears').value}:null;saveX()});
+$('wtAdd').addEventListener('click',()=>{const v=+$('wtIn').value;if(!(v>=25&&v<=250))return;const x=X();x.wt={...(x.wt||{}),[iso(today())]:Math.round(v*10)/10};$('wtIn').value='';saveX()});
+$('xBadge').addEventListener('change',()=>{localStorage.setItem('ghayma.badge',$('xBadge').checked?'1':'0');badge(M||model())});
+function badge(m){try{if(!('setAppBadge' in navigator))return;if(localStorage.getItem('ghayma.badge')!=='1'||!m.hasPred||!m.next){navigator.clearAppBadge&&navigator.clearAppBadge();return}
+  const t=today();let nx=m.next;while(nx<=t)nx=add(nx,m.avg);const n=diff(t,nx);navigator.setAppBadge(n>0?n:0).catch(()=>{})}catch(e){}}
+$('shareBtn').addEventListener('click',async()=>{const L=['الأيام القادمة قد تكون متعبة قليلًا عليّ، أحتاج بعض اللطف 🌧️','غيمة تقول إن أيامًا متعبة قادمة، وأحتاج بعض اللطف 🌧️','أنا متعبة قليلًا هذه الأيام، شكرًا لتفهمك 🌧️'],tx=L[dayNo(today())%L.length];
+  try{if(navigator.share){await navigator.share({text:tx});return}}catch(e){if(e.name==='AbortError')return}
+  location.href='https://wa.me/?text='+encodeURIComponent(tx)});
+function yearSum(m){const y=today().getFullYear(),P=S.p.filter(x=>x.s.startsWith(String(y))),sy=S.sym||{},J=S.j||{};
+  if(!P.length){$('yearSum').innerHTML='<p class="note">لا تسجيل في '+y+' بعد.</p>';return}
+  const lens=P.filter(x=>x.e).map(x=>diff(parse(x.s),parse(x.e))+1),cyc=[];for(let i=1;i<P.length;i++)cyc.push(diff(parse(P[i-1].s),parse(P[i].s)));
+  const ks=Object.keys(sy).filter(k=>k.startsWith(String(y))),heavy=ks.filter(k=>sy[k].f===3).length,pain=ks.filter(k=>sy[k].p===3).length;
+  const mk=Object.keys(J).filter(k=>k.startsWith(String(y))&&J[k].m!==undefined),mc=[0,0,0,0,0];mk.forEach(k=>mc[J[k].m]++);const top=mk.length?['بخير','متعبة','متوترة','حزينة','متضايقة'][mc.indexOf(Math.max(...mc))]:null;
+  const avg=a=>a.length?Math.round(a.reduce((p,q)=>p+q,0)/a.length):null,L=[];
+  L.push('مرات المطر: '+P.length);if(cyc.length)L.push('متوسط طول الشهر: '+avg(cyc)+' يومًا (من '+Math.min(...cyc)+' إلى '+Math.max(...cyc)+')');if(lens.length)L.push('متوسط أيام المطر: '+avg(lens));
+  if(ks.length)L.push('أيام غزيرة: '+heavy+'، وأيام ألم شديد: '+pain);if(top)L.push('المزاج الأكثر: '+top);
+  $('yearSum').innerHTML='<p style="margin:0 0 4px;font-weight:500">'+y+'</p><ul class="mini">'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
+$('bkDown').addEventListener('click',()=>{const b=new Blob([JSON.stringify({app:'ghayma',v:1,at:new Date().toISOString(),data:clean(S)},null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='ghayma-backup-'+iso(today())+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);$('bkNote').textContent='نزل الملف. احتفظي به في مكان آمن.'});
+$('bkUp').addEventListener('click',()=>$('bkFile').click());
+$('bkFile').addEventListener('change',async()=>{const f=$('bkFile').files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text()),d=j&&j.app==='ghayma'?j.data:null;if(!d||!valid(d))throw 0;S=merge(S,clean(d));save();render();moreUI();$('bkNote').textContent='استُرجعت البيانات ودُمجت مع ما في الهاتف.'}
+  catch(e){$('bkNote').textContent='هذا الملف ليس نسخة من غيمة.'}$('bkFile').value=''});
+// Voice notes: kept on this phone only (IndexedDB), at most 2 minutes each.
+const vdb=()=>new Promise((ok,no)=>{const r=indexedDB.open('ghayma-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const vtx=async(mode,fn)=>{const db=await vdb();return new Promise((ok,no)=>{const tx=db.transaction('v',mode),st=tx.objectStore('v'),r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)})};
+async function vList(){try{const all=(await vtx('readonly',st=>st.getAll()))||[];$('vList').innerHTML=all.sort((a,b)=>b.id-a.id).map(v=>'<li><span>'+fmtS(new Date(v.id))+' '+pad(new Date(v.id).getHours())+':'+pad(new Date(v.id).getMinutes())+'</span><span><button type="button" data-play="'+v.id+'">تشغيل</button> <button type="button" data-del="'+v.id+'">حذف</button></span></li>').join('')}catch(e){$('vList').innerHTML=''}}
+let rec=null;
+$('vRec').addEventListener('click',async()=>{const b=$('vRec');$('vErr').textContent='';
+  if(rec){rec.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>ch.push(e.data);
+    rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(rec._t);const blob=new Blob(ch,{type:rec.mimeType||'audio/webm'});rec=null;b.textContent='تسجيل';await vtx('readwrite',s2=>s2.put({id:Date.now(),blob}));vList()};
+    rec.start();rec._t=setTimeout(()=>rec&&rec.stop(),120000);b.textContent='إيقاف التسجيل'}
+  catch(e){rec=null;b.textContent='تسجيل';$('vErr').textContent='لم يُسمح بالميكروفون، أو الهاتف لا يدعم التسجيل هنا.'}});
+$('vList').addEventListener('click',async e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');
+  if(p){const v=await vtx('readonly',st=>st.get(+p.dataset.play));if(v){const a=new Audio(URL.createObjectURL(v.blob));a.play().catch(()=>{})}}
+  if(d){if(!d.dataset.c){d.dataset.c='1';d.textContent='تأكيد الحذف';return}await vtx('readwrite',st=>st.delete(+d.dataset.del));vList()}});
+// Travel: keep the alerts' time zone in step with the phone
+(async()=>{try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&nOn()&&localStorage.getItem('ghayma.tz')!==tz&&acct){await pushPut(await token(),{tz:{stringValue:tz}});localStorage.setItem('ghayma.tz',tz)}}catch(e){}})();
 connect();googleReturn();
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
