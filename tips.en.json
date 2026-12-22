@@ -1,0 +1,420 @@
+{
+ "_about": "Translation of tips.json (en). Same order and items as the Arabic file, so the server can rotate them the same way.",
+ "phase": {
+  "rain": [
+   {
+    "t": "A hot water bottle wrapped in a towel on your tummy eases rain cramps.",
+    "s": "NHS"
+   },
+   {
+    "t": "A warm bath or shower today may ease rain pain.",
+    "s": "NHS"
+   },
+   {
+    "t": "A gentle walk or light exercise like yoga can ease the pain, even for a few minutes.",
+    "s": "NHS"
+   },
+   {
+    "t": "A gentle tummy and back massage helps the muscles relax on rain days.",
+    "s": "NHS"
+   },
+   {
+    "t": "If you need a painkiller, paracetamol or ibuprofen ease the pain, at the dose on the leaflet.",
+    "s": "NHS"
+   },
+   {
+    "t": "Lentils, beans, dark leafy greens and dried apricots are rich in iron and helpful on rain days.",
+    "s": "NHS"
+   },
+   {
+    "t": "Tea and coffee with meals reduce iron absorption. Better to have them an hour after eating.",
+    "s": "NHS"
+   },
+   {
+    "t": "If the pain becomes unusually severe and painkillers don’t help, it’s best to see a doctor soon.",
+    "s": "NHS"
+   }
+  ],
+  "after": [
+   {
+    "t": "WHO recommends at least 150 minutes of moderate activity a week, about half an hour on 5 days.",
+    "s": "WHO"
+   },
+   {
+    "t": "These are good days to start a new habit: half an hour of brisk walking counts as moderate activity.",
+    "s": "WHO"
+   },
+   {
+    "t": "400 grams of fruit and vegetables a day, about 5 portions, protect the heart and support immunity.",
+    "s": "WHO"
+   },
+   {
+    "t": "Regular sleep of 7 to 9 hours improves mood and energy all month.",
+    "s": "NHS"
+   },
+   {
+    "t": "Cutting down on sugar and salt is one of the simplest ways to protect your health in the long run.",
+    "s": "WHO"
+   },
+   {
+    "t": "Know how your breasts usually look and feel, and see a doctor about any new change, like a lump or a skin change.",
+    "s": "NHS",
+    "app": true
+   }
+  ],
+  "middle": [
+   {
+    "t": "Mid-month, you may feel a twinge or mild pain on one side of the lower tummy. It’s common and usually passes within minutes or a day or two.",
+    "s": "NHS"
+   },
+   {
+    "t": "If you have mid-month pain, a warm bath is often enough. If it keeps coming back and gets worse, see a doctor.",
+    "s": "NHS"
+   },
+   {
+    "t": "Drinking water through the day helps focus and energy, especially when you’re active.",
+    "s": "NHS"
+   },
+   {
+    "t": "Muscle-strengthening exercise twice a week protects bones and joints.",
+    "s": "WHO"
+   },
+   {
+    "t": "A short screen break every hour rests your eyes and back.",
+    "s": "NHS"
+   }
+  ],
+  "before": [
+   {
+    "t": "In the days before the rain, small meals every 2 to 3 hours may ease tiredness and mood swings.",
+    "s": "NHS"
+   },
+   {
+    "t": "Regular exercise before the rain eases bloating and mood swings for many women.",
+    "s": "NHS"
+   },
+   {
+    "t": "A few minutes of yoga or meditation ease stress in the days before the rain.",
+    "s": "NHS"
+   },
+   {
+    "t": "Getting enough sleep these days eases the tiredness and irritability before the rain.",
+    "s": "NHS"
+   },
+   {
+    "t": "Mood swings, bloating and headaches before the rain are common. Noting how you feel helps a doctor if you need one.",
+    "s": "NHS"
+   },
+   {
+    "t": "If the symptoms before the rain get in the way of work or relationships, treatment can help. Don’t hesitate to ask a doctor.",
+    "s": "NHS"
+   }
+  ]
+ },
+ "weather": {
+  "hot": [
+   {
+    "t": "It will reach {temp}° today. Drink regularly even when not thirsty, and avoid the midday sun.",
+    "s": "WHO"
+   },
+   {
+    "t": "Hot day ({temp}°). Light, pale clothes and water close at hand all day.",
+    "s": "WHO"
+   },
+   {
+    "t": "With {temp}° today, it’s best to exercise early in the morning or in the evening.",
+    "s": "WHO"
+   }
+  ],
+  "cold": [
+   {
+    "t": "It’s cold today (low of {temp}°). Wear layers and keep your feet warm.",
+    "s": "NHS"
+   },
+   {
+    "t": "Cold today ({temp}°). A warm drink and a hot meal help your body stay warm.",
+    "s": "NHS"
+   },
+   {
+    "t": "With {temp}° today, keep the bedroom heated: cold tires the body.",
+    "s": "NHS"
+   }
+  ],
+  "uv": [
+   {
+    "t": "Strong sun today (index {uv}). Sunscreen and a hat if you go out between 11 and 3.",
+    "s": "WHO"
+   },
+   {
+    "t": "UV index {uv} today. Shade at midday protects your skin.",
+    "s": "WHO"
+   }
+  ]
+ },
+ "season": {
+  "winter": [
+   {
+    "t": "In winter, a few minutes of morning sun and foods like eggs and oily fish help with your vitamin D.",
+    "s": "NHS"
+   },
+   {
+    "t": "Washing your hands well is one of the simplest ways to avoid winter colds.",
+    "s": "NHS"
+   }
+  ],
+  "summer": [
+   {
+    "t": "In summer, water is better than sugary drinks, and watery fruit like watermelon helps too.",
+    "s": "NHS"
+   },
+   {
+    "t": "Sunscreen matters in summer, even on cloudy days.",
+    "s": "WHO"
+   }
+  ],
+  "spring": [
+   {
+    "t": "Spring is a good time to walk outside. Half an hour of movement a day improves mood and sleep.",
+    "s": "WHO"
+   }
+  ],
+  "autumn": [
+   {
+    "t": "As the season changes, regular sleep, vegetables and fruit support immunity.",
+    "s": "NHS"
+   }
+  ]
+ },
+ "mood": {
+  "0": [
+   {
+    "t": "Lovely! Your day deserves to stay this way.",
+    "s": ""
+   },
+   {
+    "t": "Glad you’re feeling fine today.",
+    "s": ""
+   }
+  ],
+  "1": [
+   {
+    "t": "Tiredness is common on rain days. An earlier night and iron-rich foods may help.",
+    "s": "NHS"
+   },
+   {
+    "t": "Take some rest today, your body is working hard. If the tiredness lasts a long time, mention it to a doctor.",
+    "s": "NHS"
+   }
+  ],
+  "2": [
+   {
+    "t": "Breathe slowly for a few minutes, in through the nose and a long breath out: it calms stress.",
+    "s": "NHS"
+   },
+   {
+    "t": "A short walk in the fresh air eases stress more than we expect.",
+    "s": "NHS"
+   }
+  ],
+  "3": [
+   {
+    "t": "Your feelings make sense, and sadness on rain days is common. If it lasts two weeks or more, talking to a doctor helps.",
+    "s": "NHS"
+   },
+   {
+    "t": "Be gentle with yourself today. Talking to someone you love helps a lot.",
+    "s": "NHS"
+   }
+  ],
+  "4": [
+   {
+    "t": "Irritability before and during the rain is common. Movement and enough sleep ease it.",
+    "s": "NHS"
+   },
+   {
+    "t": "If you feel tense today, a few quiet minutes away from screens may help.",
+    "s": "NHS"
+   }
+  ]
+ },
+ "cheer": [
+  {
+   "t": "You’ve logged {n} regular months, and the rain prediction is more accurate. Taking care of yourself deserves credit.",
+   "s": ""
+  },
+  {
+   "t": "{n} months logged! Ghayma knows your timing better than before.",
+   "s": ""
+  },
+  {
+   "t": "Well done: {n} regular months. The prediction is more accurate, and the alerts more reliable.",
+   "s": ""
+  }
+ ],
+ "ramadan": [
+  {
+   "t": "In Ramadan, spread your water between iftar and suhoor: the body doesn’t store water for long.",
+   "s": "WHO"
+  },
+  {
+   "t": "A suhoor with slow-digesting foods like oats and wholemeal bread helps you stay full and energetic in the day.",
+   "s": "WHO"
+  },
+  {
+   "t": "Cut down on fried and salty foods in Ramadan: they make you thirstier while fasting.",
+   "s": "WHO"
+  }
+ ],
+ "iron": [
+  {
+   "t": "After repeated heavy rains, iron-rich foods help, and ask a doctor about a simple blood test for iron.",
+   "s": "NHS"
+  },
+  {
+   "t": "Repeated heavy rain can lower iron. Lentils, leafy greens and dried apricots help, and a test at the doctor’s will reassure you.",
+   "s": "NHS"
+  }
+ ],
+ "kind": [
+  {
+   "t": "Your body is working hard these days, so be gentle with it.",
+   "s": ""
+  },
+  {
+   "t": "A small moment of rest today is enough.",
+   "s": ""
+  },
+  {
+   "t": "You’re taking good care of yourself, and that’s enough.",
+   "s": ""
+  },
+  {
+   "t": "It’s fine if today is a little slower.",
+   "s": ""
+  },
+  {
+   "t": "A warm drink and a quiet moment: you deserve both.",
+   "s": ""
+  },
+  {
+   "t": "These days pass, and you’re stronger than you think.",
+   "s": ""
+  }
+ ],
+ "food": {
+  "rain": {
+   "t": [
+    "Lentils, chickpeas and beans",
+    "Dark leafy greens like spinach",
+    "Dried apricots, dates and raisins",
+    "An orange or a pepper with your meal, which help you absorb iron"
+   ],
+   "s": "NHS"
+  },
+  "after": {
+   "t": [
+    "Varied fruit and vegetables, 5 portions a day",
+    "Whole grains like oats and wholemeal bread",
+    "Eggs, fish and pulses for protein"
+   ],
+   "s": "WHO"
+  },
+  "middle": {
+   "t": [
+    "Water through the day",
+    "Whole grains",
+    "Nuts and seeds in small amounts"
+   ],
+   "s": "WHO"
+  },
+  "before": {
+   "t": [
+    "Small meals every 2 to 3 hours",
+    "Fruit and vegetables instead of sweets",
+    "Less salt and caffeine"
+   ],
+   "s": "NHS"
+  }
+ },
+ "exercise": [
+  {
+   "t": "Child’s pose: kneel, lean forward with your arms stretched out on the floor, and breathe slowly 5 times."
+  },
+  {
+   "t": "Knees to chest: lying on your back, hug your knees to your chest for 20 seconds, then let go."
+  },
+  {
+   "t": "Cat and cow: on hands and knees, round your back up as you breathe out, then lower it gently as you breathe in, 8 times."
+  },
+  {
+   "t": "Pelvic tilt: lying on your back with knees bent, press your lower back to the floor for 5 seconds, then relax, 10 times."
+  },
+  {
+   "t": "A gentle 10 to 15 minute walk: light movement eases rain pain."
+  }
+ ],
+ "exerciseSrc": "NHS: gentle movement like yoga and walking eases rain pain. Stop if the pain gets worse.",
+ "ttc": [
+  {
+   "t": "If you’re planning a pregnancy, a 400 microgram folic acid tablet a day is advised from now until week 12 of pregnancy.",
+   "s": "NHS"
+  },
+  {
+   "t": "The best days to conceive are the few days before ovulation and the day itself. This is an estimate from the dates only.",
+   "s": "NHS"
+  }
+ ],
+ "bse": {
+  "t": [
+   "Look in the mirror: has the shape, size or skin changed?",
+   "Feel each side with flat fingers, up to the armpit and collarbone.",
+   "Look out for any new lump, or a change or discharge from the nipple.",
+   "Any new change is worth a visit to the doctor, and most changes aren’t serious."
+  ],
+  "s": "NHS"
+ },
+ "cx": "WHO recommends cervical screening with an HPV test from age 30, every 5 to 10 years. The interval varies by country, so follow what your doctor says.",
+ "postnatal": "A check after giving birth is advised between weeks 6 and 8. The first rain may come late, especially when breastfeeding.",
+ "faq": [
+  {
+   "q": "How long is a normal month?",
+   "a": "Between 24 and 38 days for most women, and a few days’ difference from month to month is normal.",
+   "s": "FIGO"
+  },
+  {
+   "q": "How long does the rain usually last?",
+   "a": "Up to 8 days is considered normal, and most women have 3 to 7 days.",
+   "s": "FIGO"
+  },
+  {
+   "q": "Is rain pain normal?",
+   "a": "Yes, pain is common and usually lasts up to 3 days. Warmth, gentle movement and painkillers help.",
+   "s": "NHS"
+  },
+  {
+   "q": "When should I see a doctor?",
+   "a": "If the pain is severe and painkillers don’t help, if you need to change protection every hour or two, if rain comes between the usual dates or after sex, or if the rain becomes heavier or irregular.",
+   "s": "NHS"
+  },
+  {
+   "q": "What can delay the rain?",
+   "a": "Pregnancy, stress, a big change in weight, intense exercise, breastfeeding, some contraceptives and polycystic ovary syndrome.",
+   "s": "NHS"
+  },
+  {
+   "q": "Can pregnancy happen during rain days?",
+   "a": "Yes, it’s possible though less likely, because ovulation can come early.",
+   "s": "NHS"
+  },
+  {
+   "q": "Are Ghayma’s risk days accurate?",
+   "a": "They’re estimates calculated from the dates only. Don’t rely on them alone to avoid pregnancy, especially if your months are irregular.",
+   "s": ""
+  },
+  {
+   "q": "Why log symptoms?",
+   "a": "Logging them for two months or more helps a doctor understand what’s happening, and shows what comes back before the rain.",
+   "s": "NHS"
+  }
+ ]
+}

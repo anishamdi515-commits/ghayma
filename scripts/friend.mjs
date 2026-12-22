@@ -1,5 +1,6 @@
 // The friendly daily message: at most one a day, only on a day she logged something
 // or when 3 days have passed since the last one. Pure logic, no network.
+import { lng, TITLE } from './due.mjs';
 const D = 86400000;
 const P = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 const ok = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s);
@@ -40,14 +41,14 @@ function choose(list, kind, seed, recent) {
   return { v: h % items.length, x: items[h % items.length] };
 }
 
-export function friendly({ win, today, changedMs, nowMs = Date.now(), lastFriendly, lastKind, wx, lat = 1, tips, recent = {}, sent = {} }) {
+export function friendly({ win, today, changedMs, nowMs = Date.now(), lastFriendly, lastKind, wx, lat = 1, tips, recent = {}, sent = {}, lang = 'ar' }) {
   if (!tips || !ok(today)) return null;
   const since = ok(lastFriendly) ? (P(today) - P(lastFriendly)) / D : 99;
   if (since < 1) return null;
   const logged = changedMs && nowMs - changedMs < 26 * 3600e3;
   if (!logged && since < 3) return null;
   const out = (kind, key, c, vars = {}) => c && {
-    kind, key, v: c.v, title: 'غيمة',
+    kind, key, v: c.v, title: TITLE[lng(lang)],
     body: c.x.t.replace('{temp}', vars.temp).replace('{uv}', vars.uv).replace('{n}', vars.n),
   };
   if (win && !win.preg) {
@@ -72,10 +73,27 @@ const RT = {
   cx: [() => 'حان موعد فحصك الدوري. احجزي موعدًا متى ناسبك.', () => 'تذكير: فحصك الدوري مستحق هذا الشهر.'],
   pn: [() => 'تذكير: حان موعد فحصك بعد الولادة.', () => 'غيمة تذكّرك بفحص ما بعد الولادة هذه الأيام.'],
 };
-const vary = (kind, key, arg) => { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0; const l = RT[kind]; return l[h % l.length](arg); };
-export function reminders({ data, win, today, hour, sent = {} }) {
+const RT_L = {
+  ar: RT,
+  fr: {
+    appt: [t => 'Rappel : vous avez un rendez-vous demain à ' + t + '.', t => 'Demain, rendez-vous à ' + t + '. Ghayma vous le rappelle.'],
+    pads: [() => 'Petit rappel : vérifiez que vous avez ce qu’il faut avant les prochains jours.', () => 'Les prochains jours approchent. Tout ce qu’il vous faut est prêt ?'],
+    bse: [() => 'Votre petit rappel mensuel de Ghayma.', () => 'C’est l’heure de votre rappel mensuel. Les étapes sont dans Ghayma.'],
+    cx: [() => 'C’est le moment de votre examen de contrôle. Prenez rendez-vous quand cela vous convient.', () => 'Rappel : votre examen de contrôle est prévu ce mois-ci.'],
+    pn: [() => 'Rappel : c’est le moment de votre visite après l’accouchement.', () => 'Ghayma vous rappelle la visite d’après l’accouchement ces jours-ci.'],
+  },
+  en: {
+    appt: [t => 'Reminder: you have an appointment tomorrow at ' + t + '.', t => 'Your appointment is tomorrow at ' + t + '. A reminder from Ghayma.'],
+    pads: [() => 'A gentle reminder: check you have what you need before the coming days.', () => 'The coming days are close. Is everything you need ready?'],
+    bse: [() => 'Your small monthly reminder from Ghayma.', () => 'Time for your monthly reminder. The steps are in Ghayma.'],
+    cx: [() => 'It’s time for your regular check. Book it whenever suits you.', () => 'Reminder: your regular check is due this month.'],
+    pn: [() => 'Reminder: it’s time for your check after giving birth.', () => 'Ghayma reminds you of your check after giving birth these days.'],
+  },
+};
+const vary = (kind, key, arg, lang) => { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0; const l = RT_L[lng(lang)][kind]; return l[h % l.length](arg); };
+export function reminders({ data, win, today, hour, sent = {}, lang = 'ar' }) {
   const x = (data && data.x) || {}, out = [], t = P(today);
-  const add = (kind, key, arg) => { if (!sent[key]) out.push({ kind: 'rem-' + kind, key, title: 'غيمة', body: vary(kind, key, arg) }); };
+  const add = (kind, key, arg) => { if (!sent[key]) out.push({ kind: 'rem-' + kind, key, title: TITLE[lng(lang)], body: vary(kind, key, arg, lang) }); };
   for (const a of Array.isArray(x.appt) ? x.appt : []) {
     if (!a || typeof a.at !== 'string' || !ok(a.at.slice(0, 10))) continue;
     if (P(a.at.slice(0, 10)) - D === t && hour >= 18) add('appt', 'appt:' + a.at, a.at.slice(11, 16));

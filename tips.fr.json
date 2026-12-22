@@ -1,0 +1,420 @@
+{
+ "_about": "Translation of tips.json (fr). Same order and items as the Arabic file, so the server can rotate them the same way.",
+ "phase": {
+  "rain": [
+   {
+    "t": "Une bouillotte chaude enveloppée dans une serviette sur le ventre soulage les crampes de la pluie.",
+    "s": "NHS"
+   },
+   {
+    "t": "Un bain ou une douche chaude aujourd’hui peut soulager les douleurs de la pluie.",
+    "s": "NHS"
+   },
+   {
+    "t": "Une marche tranquille ou des exercices doux comme le yoga peuvent soulager la douleur, même quelques minutes.",
+    "s": "NHS"
+   },
+   {
+    "t": "Un massage doux du ventre et du dos aide les muscles à se détendre pendant les jours de pluie.",
+    "s": "NHS"
+   },
+   {
+    "t": "Si vous avez besoin d’un antidouleur, le paracétamol ou l’ibuprofène soulagent la douleur, à la dose indiquée sur la notice.",
+    "s": "NHS"
+   },
+   {
+    "t": "Lentilles, haricots, légumes verts foncés et abricots secs sont riches en fer, utiles pendant les jours de pluie.",
+    "s": "NHS"
+   },
+   {
+    "t": "Le thé et le café pendant le repas réduisent l’absorption du fer. Mieux vaut les prendre une heure après.",
+    "s": "NHS"
+   },
+   {
+    "t": "Si la douleur devient inhabituellement forte et que les antidouleurs ne suffisent pas, mieux vaut voir un médecin bientôt.",
+    "s": "NHS"
+   }
+  ],
+  "after": [
+   {
+    "t": "L’OMS recommande au moins 150 minutes d’activité modérée par semaine, soit une demi-heure 5 jours.",
+    "s": "WHO"
+   },
+   {
+    "t": "Ces jours sont bons pour commencer une nouvelle habitude : une demi-heure de marche rapide compte comme activité modérée.",
+    "s": "WHO"
+   },
+   {
+    "t": "400 grammes de fruits et légumes par jour, environ 5 portions, protègent le cœur et renforcent l’immunité.",
+    "s": "WHO"
+   },
+   {
+    "t": "Un sommeil régulier de 7 à 9 heures améliore l’humeur et l’énergie tout le mois.",
+    "s": "NHS"
+   },
+   {
+    "t": "Réduire le sucre et le sel est l’un des gestes les plus simples pour protéger sa santé à long terme.",
+    "s": "WHO"
+   },
+   {
+    "t": "Connaissez l’aspect habituel de vos seins, et consultez un médecin pour tout changement nouveau, comme une boule ou un changement de la peau.",
+    "s": "NHS",
+    "app": true
+   }
+  ],
+  "middle": [
+   {
+    "t": "Au milieu du mois, vous pouvez ressentir un pincement ou une douleur légère d’un côté du bas-ventre. C’est fréquent et passe en général en quelques minutes ou un à deux jours.",
+    "s": "NHS"
+   },
+   {
+    "t": "Si vous avez mal en milieu de mois, un bain chaud suffit souvent. Si cela se répète et s’aggrave, consultez un médecin.",
+    "s": "NHS"
+   },
+   {
+    "t": "Boire de l’eau tout au long de la journée aide la concentration et l’énergie, surtout avec l’activité physique.",
+    "s": "NHS"
+   },
+   {
+    "t": "Des exercices de renforcement musculaire deux fois par semaine protègent les os et les articulations.",
+    "s": "WHO"
+   },
+   {
+    "t": "Une courte pause d’écran chaque heure repose les yeux et le dos.",
+    "s": "NHS"
+   }
+  ],
+  "before": [
+   {
+    "t": "Les jours avant la pluie, de petits repas toutes les 2 à 3 heures peuvent atténuer la fatigue et les sautes d’humeur.",
+    "s": "NHS"
+   },
+   {
+    "t": "Le sport régulier avant la pluie réduit les ballonnements et les sautes d’humeur chez beaucoup de femmes.",
+    "s": "NHS"
+   },
+   {
+    "t": "Quelques minutes de yoga ou de méditation réduisent le stress les jours avant la pluie.",
+    "s": "NHS"
+   },
+   {
+    "t": "Bien dormir ces jours-ci atténue la fatigue et l’irritabilité qui précèdent la pluie.",
+    "s": "NHS"
+   },
+   {
+    "t": "Sautes d’humeur, ballonnements et maux de tête avant la pluie sont fréquents. Noter ce que vous ressentez aide le médecin si besoin.",
+    "s": "NHS"
+   },
+   {
+    "t": "Si les symptômes d’avant la pluie gênent votre travail ou vos relations, un traitement peut aider. N’hésitez pas à demander au médecin.",
+    "s": "NHS"
+   }
+  ]
+ },
+ "weather": {
+  "hot": [
+   {
+    "t": "Il fera jusqu’à {temp}° aujourd’hui. Buvez régulièrement même sans soif, et évitez le soleil de midi.",
+    "s": "WHO"
+   },
+   {
+    "t": "Journée chaude ({temp}°). Vêtements légers et clairs, et de l’eau à portée de main toute la journée.",
+    "s": "WHO"
+   },
+   {
+    "t": "Avec {temp}° aujourd’hui, mieux vaut faire du sport tôt le matin ou le soir.",
+    "s": "WHO"
+   }
+  ],
+  "cold": [
+   {
+    "t": "Il fait froid aujourd’hui (minimum {temp}°). Portez plusieurs couches et gardez les pieds au chaud.",
+    "s": "NHS"
+   },
+   {
+    "t": "Froid aujourd’hui ({temp}°). Une boisson chaude et un repas chaud aident le corps à se réchauffer.",
+    "s": "NHS"
+   },
+   {
+    "t": "Avec {temp}° aujourd’hui, gardez la chambre chauffée : le froid fatigue le corps.",
+    "s": "NHS"
+   }
+  ],
+  "uv": [
+   {
+    "t": "Soleil fort aujourd’hui (indice {uv}). Crème solaire et chapeau si vous sortez entre 11 h et 15 h.",
+    "s": "WHO"
+   },
+   {
+    "t": "Indice UV {uv} aujourd’hui. L’ombre à midi protège la peau.",
+    "s": "WHO"
+   }
+  ]
+ },
+ "season": {
+  "winter": [
+   {
+    "t": "En hiver, quelques minutes au soleil du matin et des aliments comme les œufs et les poissons gras aident à couvrir vos besoins en vitamine D.",
+    "s": "NHS"
+   },
+   {
+    "t": "Bien se laver les mains est l’un des gestes les plus simples contre les rhumes d’hiver.",
+    "s": "NHS"
+   }
+  ],
+  "summer": [
+   {
+    "t": "En été, l’eau vaut mieux que les boissons sucrées, et les fruits riches en eau comme la pastèque aident aussi.",
+    "s": "NHS"
+   },
+   {
+    "t": "La crème solaire est importante en été, même par temps nuageux.",
+    "s": "WHO"
+   }
+  ],
+  "spring": [
+   {
+    "t": "Le printemps est idéal pour marcher dehors. Une demi-heure de mouvement par jour améliore l’humeur et le sommeil.",
+    "s": "WHO"
+   }
+  ],
+  "autumn": [
+   {
+    "t": "Au changement de saison, sommeil régulier, légumes et fruits renforcent l’immunité.",
+    "s": "NHS"
+   }
+  ]
+ },
+ "mood": {
+  "0": [
+   {
+    "t": "Super ! Votre journée mérite de rester ainsi.",
+    "s": ""
+   },
+   {
+    "t": "Contente que vous alliez bien aujourd’hui.",
+    "s": ""
+   }
+  ],
+  "1": [
+   {
+    "t": "La fatigue est fréquente pendant les jours de pluie. Se coucher plus tôt ce soir et manger des aliments riches en fer peut aider.",
+    "s": "NHS"
+   },
+   {
+    "t": "Reposez-vous un peu aujourd’hui, votre corps fait un effort. Si la fatigue dure longtemps, parlez-en au médecin.",
+    "s": "NHS"
+   }
+  ],
+  "2": [
+   {
+    "t": "Respirez lentement quelques minutes, inspiration par le nez et longue expiration : cela apaise le stress.",
+    "s": "NHS"
+   },
+   {
+    "t": "Une courte marche au grand air apaise le stress plus qu’on ne le pense.",
+    "s": "NHS"
+   }
+  ],
+  "3": [
+   {
+    "t": "Vos émotions sont compréhensibles, et la tristesse pendant les jours de pluie est fréquente. Si elle dure deux semaines ou plus, parler à un médecin aide.",
+    "s": "NHS"
+   },
+   {
+    "t": "Soyez douce avec vous-même aujourd’hui. Parler à quelqu’un que vous aimez soulage beaucoup.",
+    "s": "NHS"
+   }
+  ],
+  "4": [
+   {
+    "t": "L’irritabilité avant et pendant la pluie est fréquente. Le mouvement et un bon sommeil l’atténuent.",
+    "s": "NHS"
+   },
+   {
+    "t": "Si vous vous sentez oppressée aujourd’hui, quelques minutes de calme loin des écrans peuvent vous apaiser.",
+    "s": "NHS"
+   }
+  ]
+ },
+ "cheer": [
+  {
+   "t": "Vous avez noté {n} mois réguliers, et la prévision de la pluie est plus précise. Prendre soin de vous mérite d’être salué.",
+   "s": ""
+  },
+  {
+   "t": "{n} mois de suivi ! Ghayma connaît mieux votre rythme qu’avant.",
+   "s": ""
+  },
+  {
+   "t": "Bravo : {n} mois réguliers. La prévision est plus précise, et les alertes plus justes.",
+   "s": ""
+  }
+ ],
+ "ramadan": [
+  {
+   "t": "Pendant le Ramadan, répartissez l’eau entre l’iftar et le sahour : le corps ne stocke pas l’eau longtemps.",
+   "s": "WHO"
+  },
+  {
+   "t": "Un sahour avec des aliments à digestion lente, comme l’avoine et le pain complet, aide à tenir et donne de l’énergie dans la journée.",
+   "s": "WHO"
+  },
+  {
+   "t": "Limitez les fritures et les aliments salés pendant le Ramadan : ils augmentent la soif pendant le jeûne.",
+   "s": "WHO"
+  }
+ ],
+ "iron": [
+  {
+   "t": "Après des pluies abondantes répétées, les aliments riches en fer sont utiles, et demandez au médecin une simple prise de sang pour le fer.",
+   "s": "NHS"
+  },
+  {
+   "t": "Une pluie abondante répétée peut faire baisser le fer. Lentilles, légumes verts et abricots secs aident, et une analyse chez le médecin vous rassurera.",
+   "s": "NHS"
+  }
+ ],
+ "kind": [
+  {
+   "t": "Votre corps travaille dur ces jours-ci, soyez douce avec lui.",
+   "s": ""
+  },
+  {
+   "t": "Un petit moment de repos aujourd’hui suffit.",
+   "s": ""
+  },
+  {
+   "t": "Vous prenez bien soin de vous, et c’est suffisant.",
+   "s": ""
+  },
+  {
+   "t": "Ce n’est pas grave si la journée est un peu plus lente.",
+   "s": ""
+  },
+  {
+   "t": "Une boisson chaude et un moment de calme : vous les méritez.",
+   "s": ""
+  },
+  {
+   "t": "Ces jours passent, et vous êtes plus forte que vous ne le pensez.",
+   "s": ""
+  }
+ ],
+ "food": {
+  "rain": {
+   "t": [
+    "Lentilles, pois chiches et haricots",
+    "Légumes verts foncés comme les épinards",
+    "Abricots, dattes et raisins secs",
+    "Une orange ou un poivron avec le repas, qui aident à absorber le fer"
+   ],
+   "s": "NHS"
+  },
+  "after": {
+   "t": [
+    "Fruits et légumes variés, 5 portions par jour",
+    "Céréales complètes comme l’avoine et le pain complet",
+    "Œufs, poisson et légumineuses pour les protéines"
+   ],
+   "s": "WHO"
+  },
+  "middle": {
+   "t": [
+    "De l’eau tout au long de la journée",
+    "Céréales complètes",
+    "Noix et graines en petites quantités"
+   ],
+   "s": "WHO"
+  },
+  "before": {
+   "t": [
+    "De petits repas toutes les 2 à 3 heures",
+    "Fruits et légumes plutôt que sucreries",
+    "Moins de sel et de caféine"
+   ],
+   "s": "NHS"
+  }
+ },
+ "exercise": [
+  {
+   "t": "Posture de l’enfant : asseyez-vous sur les genoux, penchez-vous en avant, bras tendus au sol, et respirez lentement 5 fois."
+  },
+  {
+   "t": "Genoux à la poitrine : allongée sur le dos, ramenez les genoux contre la poitrine avec les bras 20 secondes, puis relâchez."
+  },
+  {
+   "t": "Chat et vache : à quatre pattes, arrondissez le dos en expirant, puis creusez-le doucement en inspirant, 8 fois."
+  },
+  {
+   "t": "Bascule du bassin : allongée sur le dos, genoux pliés, appuyez le bas du dos contre le sol 5 secondes puis relâchez, 10 fois."
+  },
+  {
+   "t": "Marche tranquille de 10 à 15 minutes : le mouvement doux soulage la douleur de la pluie."
+  }
+ ],
+ "exerciseSrc": "NHS : le mouvement doux comme le yoga et la marche soulage la douleur de la pluie. Arrêtez si la douleur augmente.",
+ "ttc": [
+  {
+   "t": "Si vous prévoyez une grossesse, un comprimé d’acide folique de 400 microgrammes par jour est conseillé dès maintenant et jusqu’à la 12e semaine de grossesse.",
+   "s": "NHS"
+  },
+  {
+   "t": "Les jours les plus favorables à une grossesse sont les quelques jours avant l’ovulation et le jour même. C’est une estimation à partir des dates uniquement.",
+   "s": "NHS"
+  }
+ ],
+ "bse": {
+  "t": [
+   "Regardez-vous dans le miroir : la forme, la taille ou la peau ont-elles changé ?",
+   "Palpez chaque côté avec les doigts à plat, jusqu’à l’aisselle et la clavicule.",
+   "Faites attention à toute boule nouvelle, ou à un changement ou écoulement du mamelon.",
+   "Tout changement nouveau mérite une visite chez le médecin, et la plupart ne sont pas graves."
+  ],
+  "s": "NHS"
+ },
+ "cx": "L’OMS recommande le dépistage du col de l’utérus par test HPV à partir de 30 ans, tous les 5 à 10 ans. L’intervalle varie selon les pays : suivez ce que dit votre médecin.",
+ "postnatal": "Une visite après l’accouchement est conseillée entre la 6e et la 8e semaine. La première pluie peut tarder, surtout avec l’allaitement.",
+ "faq": [
+  {
+   "q": "Quelle est la durée normale d’un mois ?",
+   "a": "Entre 24 et 38 jours pour la plupart des femmes, et quelques jours d’écart d’un mois à l’autre sont normaux.",
+   "s": "FIGO"
+  },
+  {
+   "q": "Combien de temps dure la pluie en général ?",
+   "a": "Jusqu’à 8 jours est considéré comme normal, et la plupart des femmes sont entre 3 et 7 jours.",
+   "s": "FIGO"
+  },
+  {
+   "q": "La douleur de la pluie est-elle normale ?",
+   "a": "Oui, la douleur est fréquente et dure en général jusqu’à 3 jours. La chaleur, le mouvement doux et les antidouleurs aident.",
+   "s": "NHS"
+  },
+  {
+   "q": "Quand consulter un médecin ?",
+   "a": "Si la douleur est forte et que les antidouleurs ne suffisent pas, si vous devez changer de protection toutes les une à deux heures, si de la pluie survient entre deux dates ou après un rapport, ou si la pluie devient plus forte ou irrégulière.",
+   "s": "NHS"
+  },
+  {
+   "q": "Qu’est-ce qui retarde la pluie ?",
+   "a": "La grossesse, le stress, une forte variation de poids, le sport intense, l’allaitement, certains contraceptifs et le syndrome des ovaires polykystiques.",
+   "s": "NHS"
+  },
+  {
+   "q": "Une grossesse est-elle possible pendant les jours de pluie ?",
+   "a": "Oui, c’est possible même si c’est moins probable, car l’ovulation peut arriver tôt.",
+   "s": "NHS"
+  },
+  {
+   "q": "Les jours à risque de Ghayma sont-ils précis ?",
+   "a": "Ce sont des estimations calculées à partir des dates uniquement. Ne vous y fiez pas seules pour éviter une grossesse, surtout si vos mois sont irréguliers.",
+   "s": ""
+  },
+  {
+   "q": "Pourquoi noter les symptômes ?",
+   "a": "Les noter pendant deux mois ou plus aide le médecin à comprendre ce qui se passe, et montre ce qui revient avant la pluie.",
+   "s": "NHS"
+  }
+ ]
+}

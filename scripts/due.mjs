@@ -4,7 +4,14 @@ export const MONTHS = ['جانفي','فيفري','مارس','أفريل','ماي
 const D = 86400000;
 const P = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 const I = t => new Date(t).toISOString().slice(0, 10);
-const F = t => { const d = new Date(t); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; };
+export const MONTHS_L = {
+  ar: MONTHS,
+  fr: ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
+  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+};
+export const lng = l => (l === 'fr' || l === 'en') ? l : 'ar';
+export const TITLE = { ar: 'غيمة', fr: 'Ghayma', en: 'Ghayma' };
+const F = (t, l = 'ar') => { const d = new Date(t); return d.getUTCDate() + ' ' + MONTHS_L[lng(l)][d.getUTCMonth()]; };
 const ok = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s);
 
 export function dayIn(tz, now = new Date()) {
@@ -42,6 +49,54 @@ export const TEXTS = {
     () => 'تنبيه تجريبي من غيمة: كل شيء يعمل.',
   ],
 };
+// The same alerts in French and English, with as many wordings as the Arabic ones, in the same order.
+export const TEXTS_L = {
+  ar: TEXTS,
+  fr: {
+    pre: [
+      (a, b) => 'La pluie est prévue entre le ' + a + ' et le ' + b + '.',
+      (a, b) => 'La pluie pourrait arriver entre le ' + a + ' et le ' + b + '.',
+      (a, b) => 'Petit rappel : la pluie est attendue du ' + a + ' au ' + b + '.',
+      (a, b) => 'La pluie approche, le plus probable entre le ' + a + ' et le ' + b + '.',
+      (a, b) => 'Dans deux jours commence la période de pluie prévue, jusqu’au ' + b + '.',
+    ],
+    start: [
+      (a, b) => 'La pluie peut commencer à partir d’aujourd’hui et jusqu’au ' + b + '. Notez-la dans Ghayma quand elle arrive.',
+      (a, b) => 'La période de pluie prévue commence aujourd’hui. Quand elle arrive, touchez le jour dans Ghayma.',
+      (a, b) => 'Vous êtes dans les jours de pluie prévus, jusqu’au ' + b + '. Ghayma attend votre saisie.',
+      (a, b) => 'Aujourd’hui commence la période de pluie. Votre saisie rend la prochaine prévision plus précise.',
+    ],
+    late: [
+      () => 'La pluie a 5 jours de retard sur sa date habituelle. Si elle a commencé, notez-la dans Ghayma.',
+      () => 'Aucune pluie notée, alors que sa date habituelle est passée de 5 jours.',
+      () => 'La pluie a 5 jours de retard. Si elle est venue sans être notée, touchez le jour dans Ghayma.',
+    ],
+    pill: [() => 'C’est l’heure de votre rappel du jour.', () => 'Votre rappel du jour, de la part de Ghayma.', () => 'N’oubliez pas votre rappel du jour.'],
+    test: [() => 'Alerte de test : les alertes fonctionnent sur ce téléphone.', () => 'Alerte de test de Ghayma : tout fonctionne.'],
+  },
+  en: {
+    pre: [
+      (a, b) => 'Rain is expected between ' + a + ' and ' + b + '.',
+      (a, b) => 'The rain may come between ' + a + ' and ' + b + '.',
+      (a, b) => 'A gentle reminder: rain is expected from ' + a + ' to ' + b + '.',
+      (a, b) => 'The rain is getting close, most likely between ' + a + ' and ' + b + '.',
+      (a, b) => 'In two days the expected rain days begin, lasting until ' + b + '.',
+    ],
+    start: [
+      (a, b) => 'The rain may start any day from today until ' + b + '. Log it in Ghayma when it starts.',
+      (a, b) => 'The expected rain days start today. When it comes, tap the day in Ghayma.',
+      (a, b) => 'You’re in the expected rain days until ' + b + '. Ghayma is ready for your entry.',
+      (a, b) => 'Today is the first of the expected rain days. Logging it makes the next prediction more accurate.',
+    ],
+    late: [
+      () => 'The rain is 5 days later than usual. If it has started, log it in Ghayma.',
+      () => 'No rain logged yet, and it’s 5 days past the usual date.',
+      () => 'The rain is 5 days late. If it came and wasn’t logged, tap the day in Ghayma.',
+    ],
+    pill: [() => 'Time for your daily reminder.', () => 'Your daily reminder from Ghayma.', () => 'Don’t forget your daily reminder.'],
+    test: [() => 'Test alert: alerts work on this phone.', () => 'Test alert from Ghayma: everything works.'],
+  },
+};
 // Pick a wording not used in this phone's last few alerts of the same kind.
 export function pick(kind, seed, recent = {}) {
   const list = TEXTS[kind], used = ((recent && recent[kind]) || []).slice(0, list.length - 1);
@@ -50,7 +105,8 @@ export function pick(kind, seed, recent = {}) {
   return h % list.length;
 }
 
-export function due(win, today, sent = {}, recent = {}) {
+export function due(win, today, sent = {}, recent = {}, lang = 'ar') {
+  const L = lng(lang), X = TEXTS_L[L];
   if (!win || !ok(win.a) || !ok(win.b) || !ok(today)) return null;
   let a = P(win.a), b = P(win.b);
   const t = P(today), avg = Math.max(15, Math.min(60, Math.round(+win.avg) || 28));
@@ -59,7 +115,7 @@ export function due(win, today, sent = {}, recent = {}) {
     const key = 'late:' + win.last;
     if (sent && sent[key]) return null;
     const v = pick('late', key, recent);
-    return { key, kind: 'late', v, title: 'غيمة', body: TEXTS.late[v]() };
+    return { key, kind: 'late', v, title: TITLE[L], body: X.late[v]() };
   }
   // If the app was not opened for a while, follow the usual length for at most two more months.
   for (let k = 0; b < t && k < 2; k++) { a += avg * D; b += avg * D; }
@@ -68,5 +124,5 @@ export function due(win, today, sent = {}, recent = {}) {
   const key = kind + ':' + I(a);
   if (sent && sent[key]) return null;
   const v = pick(kind, key, recent);
-  return { key, kind, v, title: 'غيمة', body: TEXTS[kind][v](F(a), F(b)) };
+  return { key, kind, v, title: TITLE[L], body: X[kind][v](F(a, L), F(b, L)) };
 }

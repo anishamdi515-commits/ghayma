@@ -7,9 +7,10 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import * as webpush from 'web-push';
 import { writeFileSync, readFileSync } from 'node:fs';
-import { due, dayIn, pick, TEXTS } from './due.mjs';
+import { due, dayIn, pick, TEXTS_L, TITLE, lng } from './due.mjs';
 import { friendly, hourIn, reminders } from './friend.mjs';
-const tips = JSON.parse(readFileSync(new URL('../tips.json', import.meta.url), 'utf8'));
+const tipsFile = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
+const TIPS_L = { ar: tipsFile('tips.json'), fr: tipsFile('tips.fr.json'), en: tipsFile('tips.en.json') };
 
 const [mode, out] = process.argv.slice(2);
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
@@ -45,7 +46,7 @@ const MORNING = 8;   // local hour from which the day's message may go
 let on = 0, sent = 0, failed = 0;
 async function deliver(d, p, msg, extra) {
   try {
-    await webpush.sendNotification(JSON.parse(p.sub), JSON.stringify({ title: msg.title, body: msg.body }), { TTL: 43200 });
+    await webpush.sendNotification(JSON.parse(p.sub), JSON.stringify({ title: msg.title, body: msg.body, lang: lng(p.lang) }), { TTL: 43200 });
     sent++;
     const upd = { ...extra };
     if (msg.kind) upd.recent = { ...(p.recent || {}), [msg.kind]: [msg.v, ...((p.recent || {})[msg.kind] || [])].slice(0, 3) };
@@ -69,9 +70,10 @@ for (const d of docs) {
   const p = d.data();
   if (!p.on || !p.sub) continue;
   on++;
+  const L = lng(p.lang);
   if (mode === 'test') {
     const v = pick('test', Date.now(), p.recent);
-    await deliver(d, p, { kind: 'test', v, title: 'غيمة', body: TEXTS.test[v]() }, {});
+    await deliver(d, p, { kind: 'test', v, title: TITLE[L], body: TEXTS_L[L].test[v]() }, {});
     continue;
   }
   const today = dayIn(p.tz), hour = hourIn(p.tz);
@@ -79,22 +81,22 @@ for (const d of docs) {
   try { st = state.get(d.ref.parent.parent.id) || null; win = st && st.win ? JSON.parse(st.win) : null; data = st && st.data ? JSON.parse(st.data) : null; } catch { win = null; }
   // The day's message: a rain alert, or else at most one friendly message.
   if (hour >= MORNING && p.dayDone !== today) {
-    let msg = due(win, today, p.sent || {}, p.recent || {}), extra = { dayDone: today };
+    let msg = due(win, today, p.sent || {}, p.recent || {}, L), extra = { dayDone: today };
     if (!msg) {
       const city = data && data.city;
-      msg = friendly({ win, today, changedMs: st && +st.t, lastFriendly: p.lastFriendly, lastKind: p.lastKind, wx: city ? await weatherAt(city) : null, lat: city ? city.lat : 1, tips, recent: p.recent || {}, sent: p.sent || {} });
+      msg = friendly({ win, today, changedMs: st && +st.t, lastFriendly: p.lastFriendly, lastKind: p.lastKind, wx: city ? await weatherAt(city) : null, lat: city ? city.lat : 1, tips: TIPS_L[L], recent: p.recent || {}, sent: p.sent || {}, lang: L });
       if (msg) extra = { ...extra, lastFriendly: today, lastKind: msg.kind.startsWith('weather') ? 'weather' : msg.kind };
     }
     if (!msg) await d.ref.update(extra);
     else await deliver(d, p, msg, extra);
   }
   // Reminders she turned on in «المزيد» (appointment, supplies, monthly self-check, screening, after birth).
-  for (const r of reminders({ data, win, today, hour, sent: p.sent || {} })) await deliver(d, p, r, {});
+  for (const r of reminders({ data, win, today, hour, sent: p.sent || {}, lang: L })) await deliver(d, p, r, {});
   // Her own daily reminder, at the hour she chose (sent up to 2 hours late if GitHub runs late).
   const ph = +p.pillH;
   if (p.on && p.pillOn && hour >= ph && hour < ph + 3 && p.pillDay !== today) {
     const v = pick('pill', today, p.recent);
-    await deliver(d, p, { kind: 'pill', v, title: 'غيمة', body: TEXTS.pill[v]() }, { pillDay: today });
+    await deliver(d, p, { kind: 'pill', v, title: TITLE[L], body: TEXTS_L[L].pill[v]() }, { pillDay: today });
   }
 }
 console.log(`phones with alerts on: ${on}, sent: ${sent}, failed: ${failed}`);
