@@ -82,7 +82,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
 textarea{min-height:90px;direction:ltr}
 .row{display:flex;gap:10px;margin-top:16px}
-.row button{flex:1}
+.row button{flex:1}.row>select,.row>input{flex:1 1 auto;min-width:0;width:auto}.row:has(>select)>button,.row:has(>input)>button{flex:0 0 auto;white-space:nowrap;padding-inline:16px}
 .err{color:var(--danger);font-size:13px;min-height:18px;margin:6px 0 0}
 .danger{color:var(--danger);border-color:var(--danger)}
 @media(prefers-reduced-motion:no-preference){.d{transition:background .2s}}
@@ -120,7 +120,7 @@ textarea{min-height:90px;direction:ltr}
 .yr span{font-size:11px;color:var(--mute);width:48px;flex:none}.yr i{width:6px;height:10px;border-radius:2px;background:var(--pred);flex:none}.yr i.r{background:var(--main)}
 .res{display:grid;gap:6px;margin-top:8px}.res button{text-align:start}
 .qada{display:flex;align-items:center;gap:8px;margin-top:8px}.qada button{min-height:34px;padding:0 12px}
-.mx details{border-top:1px solid var(--line);padding:10px 0}.mx summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
+.mx details{border-top:1px solid var(--line);padding:10px 0}.mx summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center;justify-content:space-between;list-style:none}.mx summary::-webkit-details-marker{display:none}.mx summary::after{content:'⌄';color:var(--mute);transition:transform .2s}.mx details[open]>summary::after{transform:rotate(180deg)}
 .mini{list-style:none;padding:0;margin:8px 0 0;font-size:14px}.mini li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}.mini button{min-height:32px;padding:0 10px}
 .steps{padding-inline-start:20px;margin:8px 0 0}.steps li{margin-bottom:6px}
 .breath{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0}.bc{width:70px;height:70px;border-radius:50%;background:var(--rain);transition:transform 5s ease-in-out}.bc.in{transform:scale(1.8)}
