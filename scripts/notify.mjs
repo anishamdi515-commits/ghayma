@@ -7,7 +7,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import * as webpush from 'web-push';
 import { writeFileSync } from 'node:fs';
-import { due, dayIn } from './due.mjs';
+import { due, dayIn, pick, TEXTS } from './due.mjs';
 
 const [mode, out] = process.argv.slice(2);
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
@@ -32,16 +32,18 @@ for (const d of docs) {
   if (!p.on || !p.sub) continue;
   on++;
   let msg;
-  if (mode === 'test') msg = { key: null, title: 'غيمة', body: 'هذا تنبيه تجريبي: التنبيهات تعمل على هذا الهاتف.' };
+  if (mode === 'test') { const v = pick('test', Date.now(), p.recent); msg = { key: null, kind: 'test', v, title: 'غيمة', body: TEXTS.test[v]() }; }
   else {
     let win = null;
     try { const st = state.get(d.ref.parent.parent.id); win = st && st.win ? JSON.parse(st.win) : null; } catch { win = null; }
-    msg = due(win, dayIn(p.tz), p.sent || {});
+    msg = due(win, dayIn(p.tz), p.sent || {}, p.recent || {});
   }
   if (!msg) continue;
   try {
     await webpush.sendNotification(JSON.parse(p.sub), JSON.stringify({ title: msg.title, body: msg.body }), { TTL: 86400 });
     sent++;
+    const recent = { ...(p.recent || {}), [msg.kind]: [msg.v, ...((p.recent || {})[msg.kind] || [])].slice(0, 3) };
+    await d.ref.update({ recent });
     if (msg.key) {
       const s = { ...(p.sent || {}), [msg.key]: Date.now() };
       const keep = Object.keys(s).sort((x, y) => s[y] - s[x]).slice(0, 12);
