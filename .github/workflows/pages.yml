@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '0 7 * * *'   # every morning, 8:00 in Tunis (GitHub may run it a little later)
+    - cron: '7 * * * *'   # every hour: the morning message goes once from 8:00 her time, the daily reminder at her chosen hour
   workflow_dispatch:
     inputs:
       test:
@@ -33,7 +33,7 @@ jobs:
       FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && cp index.html manifest.json sw.js icon-192.png icon-512.png site/
+      - run: mkdir site && cp index.html manifest.json sw.js tips.json icon-192.png icon-512.png site/
       - uses: actions/setup-node@v4
         if: env.FIREBASE_SA != ''
         with:

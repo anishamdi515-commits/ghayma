@@ -1,7 +1,7 @@
 // Page: network first (3 s), so every open gets the newest version; cache when offline.
 // Other app files: cache first, refreshed in the background. Fetches bypass the HTTP cache,
 // so an update never stores an old copy. Other sites (fonts, Firebase) are never touched.
-const P='ghaymaapp-',C=P+'v9',F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const P='ghaymaapp-',C=P+'v10',F=['./','index.html','manifest.json','tips.json','icon-192.png','icon-512.png'];
 const fresh=u=>fetch(new Request(u,{cache:'no-cache'}));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fresh(u).then(r=>{if(r.ok)return c.put(u,r)})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

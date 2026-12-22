@@ -1,0 +1,65 @@
+// The friendly daily message: at most one a day, only on a day she logged something
+// or when 3 days have passed since the last one. Pure logic, no network.
+const D = 86400000;
+const P = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const ok = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s);
+
+export function hourIn(tz, now = new Date()) {
+  const f = z => +new Intl.DateTimeFormat('en-GB', { timeZone: z, hour: '2-digit', hourCycle: 'h23' }).format(now);
+  try { return f(tz || 'Africa/Tunis'); } catch { return f('Africa/Tunis'); }
+}
+
+export function phaseAt(win, today) {
+  if (!win || win.preg || !ok(win.last) || !ok(today)) return null;
+  const d = (P(today) - P(win.last)) / D, len = +win.len || 5, avg = +win.avg || 28, o = avg - 14;
+  if (d < 0 || d >= avg) return null;
+  if (d < len) return 'rain';
+  if (d < o - 5) return 'after';
+  if (d <= o + 1) return 'middle';
+  return 'before';
+}
+
+export function wxKind(w) {
+  if (!w) return null;
+  if (w.tmax >= 32) return { k: 'hot', v: { temp: Math.round(w.tmax) } };
+  if (w.tmin <= 7) return { k: 'cold', v: { temp: Math.round(w.tmin) } };
+  if (w.uv >= 8) return { k: 'uv', v: { uv: Math.round(w.uv) } };
+  return null;
+}
+
+const SEASON = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
+const FLIP = { winter: 'summer', summer: 'winter', spring: 'autumn', autumn: 'spring' };
+
+// Choose an item not among the last few sent of the same kind.
+function choose(list, kind, seed, recent) {
+  const items = list.filter(x => !x.app);
+  if (!items.length) return null;
+  const used = ((recent && recent[kind]) || []).slice(0, items.length - 1);
+  let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  for (let i = 0; i < items.length; i++) { const v = (h + i) % items.length; if (!used.includes(v)) return { v, x: items[v] }; }
+  return { v: h % items.length, x: items[h % items.length] };
+}
+
+export function friendly({ win, today, changedMs, nowMs = Date.now(), lastFriendly, lastKind, wx, lat = 1, tips, recent = {}, sent = {} }) {
+  if (!tips || !ok(today)) return null;
+  const since = ok(lastFriendly) ? (P(today) - P(lastFriendly)) / D : 99;
+  if (since < 1) return null;
+  const logged = changedMs && nowMs - changedMs < 26 * 3600e3;
+  if (!logged && since < 3) return null;
+  const out = (kind, key, c, vars = {}) => c && {
+    kind, key, v: c.v, title: 'غيمة',
+    body: c.x.t.replace('{temp}', vars.temp).replace('{uv}', vars.uv).replace('{n}', vars.n),
+  };
+  if (win && !win.preg) {
+    const ms = win.rn >= 12 ? 12 : win.rn >= 6 ? 6 : win.rn >= 3 ? 3 : 0;
+    if (ms && !sent['cheer:' + ms]) return out('cheer', 'cheer:' + ms, choose(tips.cheer, 'cheer', ms, recent), { n: ms });
+    if (win.heavy && ok(win.last) && !sent['iron:' + win.last]) return out('iron', 'iron:' + win.last, choose(tips.iron, 'iron', today, recent));
+  }
+  const w = wxKind(wx);
+  if (w && lastKind !== 'weather') return out('weather', null, choose(tips.weather[w.k], 'weather-' + w.k, today, recent), w.v);
+  const ph = phaseAt(win, today);
+  if (ph) return out('phase-' + ph, null, choose(tips.phase[ph], 'phase-' + ph, today, recent));
+  if (w) return out('weather', null, choose(tips.weather[w.k], 'weather-' + w.k, today, recent), w.v);
+  const m = new Date(P(today)).getUTCMonth(), se = lat < 0 ? FLIP[SEASON[m]] : SEASON[m];
+  return out('season-' + se, null, choose(tips.season[se], 'season-' + se, today, recent));
+}

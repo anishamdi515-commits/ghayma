@@ -78,7 +78,7 @@ li small{color:var(--mute);display:block}
 .sheet[hidden]{display:none}
 .panel{background:var(--card);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 16px 28px;max-height:90vh;overflow:auto}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
-input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
 textarea{min-height:90px;direction:ltr}
 .row{display:flex;gap:10px;margin-top:16px}
 .row button{flex:1}
@@ -112,6 +112,13 @@ textarea{min-height:90px;direction:ltr}
 .more summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;min-height:28px;align-items:center}
 .more summary::after{content:'⌄';color:var(--mute)}.more[open] summary{margin-bottom:12px}
 .more summary::-webkit-details-marker{display:none}
+.friend .ftip{margin:0;font-size:16px;line-height:1.7}.friend .src{font-size:12px;color:var(--mute);margin:4px 0 0}
+.friend .fx{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}.friend .fq{margin:12px 0 6px;font-weight:500}
+.savemark{font-size:12px;color:var(--mute);text-align:center;margin:-6px 0 12px}
+.year{display:flex;flex-direction:column;gap:3px;margin-top:8px;overflow-x:auto}.yr{display:flex;align-items:center;gap:2px}
+.yr span{font-size:11px;color:var(--mute);width:48px;flex:none}.yr i{width:6px;height:10px;border-radius:2px;background:var(--pred);flex:none}.yr i.r{background:var(--main)}
+.res{display:grid;gap:6px;margin-top:8px}.res button{text-align:start}
+.qada{display:flex;align-items:center;gap:8px;margin-top:8px}.qada button{min-height:34px;padding:0 12px}
 .code{font:700 20px/1.4 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;margin:8px 0;user-select:all}
 </style>
 </head>
@@ -137,6 +144,16 @@ textarea{min-height:90px;direction:ltr}
   </div>
 </section>
 
+<p class="savemark" id="saveMark"></p>
+<section class="card friend" id="friend" hidden>
+  <p class="ftip" id="fTip"></p><p class="src" id="fSrc"></p>
+  <p class="fx" id="fWeather" hidden></p>
+  <p class="fx" id="fCheer" hidden></p>
+  <div id="fMood" hidden><p class="fq">كيف تشعرين اليوم؟</p><div class="chips" data-f="m" id="moodChips"><button type="button" data-v="0">بخير</button><button type="button" data-v="1">متعبة</button><button type="button" data-v="2">متوترة</button><button type="button" data-v="3">حزينة</button><button type="button" data-v="4">متضايقة</button></div></div>
+  <p class="fx" id="fMoodReply" hidden></p>
+  <div id="fRam" hidden><p class="fx" id="ramText"></p><div class="qada" id="qadaRow" hidden><button type="button" id="qPlus">قضيتُ يومًا</button><button type="button" id="qMinus">تراجع</button></div></div>
+  <div class="row"><button type="button" id="jOpen">مفكرة اليوم</button></div>
+</section>
 <section class="card">
   <div class="nav">
     <button class="icon" id="prev" aria-label="الشهر السابق">›</button>
@@ -165,6 +182,12 @@ textarea{min-height:90px;direction:ltr}
   </div>
   <div class="bars" id="bars" aria-label="أطوال آخر الأشهر"></div>
   <p class="note" id="cmp" hidden></p>
+  <p class="note" id="pat" hidden></p>
+  <h2 style="margin-top:16px">شكل السنة</h2>
+  <p class="note" style="margin-top:0">كل سطر شهر، والمربعات الملوّنة أيام المطر. التشابه بين السطور يعني الانتظام.</p>
+  <div class="year" id="year"></div>
+  <div class="row" style="margin-top:14px"><button type="button" id="repBtn">تقرير للطبيب (PDF)</button></div>
+  <p class="note" id="repNote"></p>
   <h2 style="margin-top:16px">السجل</h2>
   <ul id="hist"></ul>
   <p class="note" id="sync">البيانات محفوظة في هذا الهاتف.</p>
@@ -182,6 +205,21 @@ textarea{min-height:90px;direction:ltr}
       <div class="chips" data-f="p"><button type="button" data-v="0">لا يوجد</button><button type="button" data-v="1">خفيف</button><button type="button" data-v="2">متوسط</button><button type="button" data-v="3">شديد</button></div>
     </div>
     <div class="row"><button id="dyCancel">إغلاق</button></div>
+  </div>
+</div>
+<div class="sheet" id="sheetJ" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="jTitle">
+    <h2 id="jTitle">مفكرة اليوم</h2>
+    <div class="sym">
+      <p>المزاج</p>
+      <div class="chips" data-f="m"><button type="button" data-v="0">بخير</button><button type="button" data-v="1">متعبة</button><button type="button" data-v="2">متوترة</button><button type="button" data-v="3">حزينة</button><button type="button" data-v="4">متضايقة</button></div>
+      <p>النوم</p>
+      <div class="chips" data-f="sl"><button type="button" data-v="0">جيد</button><button type="button" data-v="1">متقطع</button><button type="button" data-v="2">قليل</button></div>
+      <p>صداع</p>
+      <div class="chips" data-f="h"><button type="button" data-v="0">لا</button><button type="button" data-v="1">نعم</button></div>
+    </div>
+    <p class="note" id="jNote">اختياري تمامًا. مع الأشهر تُظهر غيمة ما يتكرر قبل المطر.</p>
+    <div class="row"><button id="jClose">إغلاق</button></div>
   </div>
 </div>
 <div class="sheet" id="sheetDate" hidden>
@@ -209,6 +247,25 @@ textarea{min-height:90px;direction:ltr}
     <h2 style="margin-top:22px">الحمل</h2>
     <p class="note" id="pgNote"></p>
     <div class="row"><button id="pgBtn"></button></div>
+    <h2 style="margin-top:22px">مدينتك (للطقس)</h2>
+    <p class="note" id="cityNote">اختاري مدينتك لتصلك نصائح حسب طقس اليوم. لا يُرسل إلى خدمة الطقس إلا اسم المدينة.</p>
+    <div class="row"><input id="cityIn" placeholder="اسم المدينة" autocomplete="off"><button id="citySearch" style="flex:0 0 auto">بحث</button></div>
+    <div class="res" id="cityRes"></div>
+    <div class="row"><button id="cityDel" hidden>إزالة المدينة</button></div>
+    <h2 style="margin-top:22px">تذكير يومي</h2>
+    <p class="note">تذكير صغير كل يوم في الساعة التي تختارينها، لحبة أو دواء أو أي شيء. نصه عام لا يذكر شيئًا.</p>
+    <div class="row"><select id="pillH" aria-label="الساعة"></select><button id="pillBtn">تشغيل التذكير</button></div>
+    <p class="err" id="pillErr"></p>
+    <h2 style="margin-top:22px">رمضان</h2>
+    <div class="row"><button id="ramBtn">تشغيل وضع رمضان</button></div>
+    <p class="note">يعدّ أيام المطر في رمضان لتعرفي ما عليك قضاؤه، ويعطي نصائح للصيام.</p>
+    <h2 style="margin-top:22px">المظهر</h2>
+    <div class="chips" id="thChips"><button type="button" data-v="">تلقائي</button><button type="button" data-v="light">فاتح</button><button type="button" data-v="dark">داكن</button></div>
+    <p class="note">حجم الخط</p>
+    <div class="chips" id="zChips"><button type="button" data-v="1">عادي</button><button type="button" data-v="1.12">كبير</button><button type="button" data-v="1.25">أكبر</button></div>
+    <h2 style="margin-top:22px">من تخبرين عند الحاجة</h2>
+    <p class="note">حين تظهر علامة تستحق الانتباه، تقترح غيمة أن تخبري هذا الشخص. اتركيه فارغًا إن شئت.</p>
+    <div class="row"><input id="trustIn" placeholder="مثلًا: زوجي، أمي، اسم شخص" autocomplete="off"><button id="trustSave" style="flex:0 0 auto">حفظ</button></div>
     <h2 style="margin-top:22px">التنبيهات</h2>
     <p class="note" id="nNote"></p>
     <div class="row"><button class="primary" id="nBtn">تفعيل التنبيهات</button></div>
@@ -240,8 +297,8 @@ const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth()
 const fmt=d=>AR_D[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()];
 const fmtS=d=>d.getDate()+' '+AR_M[d.getMonth()];
 
-let S={p:[],cycle:28,len:5,dis:[],preg:null};
-try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.p))S={...S,...r}}catch(e){}
+let S={p:[],cycle:28,len:5,dis:[],preg:null,trust:''};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.p)){S={...S,...r};if(r.trust===undefined&&r.p.length)S.trust='أنيس'}}catch(e){}// installs from before this setting keep the name they were shown
 // Cloud copy: Firebase project of the «بثينة» app, REST only. A private account per
 // recovery code (email+password both derived from the code), data at users/<uid>/ghayma/state.
 const FB={key:'AIzaSyAY5EMIL1QKs46N8AX9D5OMYc0l-Mbq6TE',proj:'bothaina-9f4b4',dom:'codes.ghayma.invalid'};
@@ -271,7 +328,7 @@ async function token(){if(tok&&tok.exp>Date.now())return tok;
 const codeOf=u=>{const p=u.providerData.find(x=>x.providerId==='password');return p&&p.email&&p.email.endsWith('@'+FB.dom)?p.email.split('@')[0].toUpperCase():null};
 const gmailOf=u=>(u.providerData.find(x=>x.providerId==='google.com')||{}).email||'';
 function merge(a,b){const m=new Map();[...a.p,...b.p].forEach(x=>{const o=m.get(x.s);if(!o||(!o.e&&x.e))m.set(x.s,{s:x.s,e:x.e||null})});
-  const r=clean(b);r.p=[...m.values()].sort((x,y)=>x.s<y.s?-1:1);r.sym={...cleanSym(a.sym),...r.sym};if(!r.preg&&a.preg)r.preg=clean(a).preg;return r}
+  const r=clean(b);r.p=[...m.values()].sort((x,y)=>x.s<y.s?-1:1);r.sym={...cleanSym(a.sym),...r.sym};r.j={...cleanJ(a.j),...r.j};if(!r.city&&a.city)r.city=cleanCity(a.city);if(!r.preg&&a.preg)r.preg=clean(a).preg;return r}
 // iPhone home-screen apps can't get an answer back from a sign-in window, so there the whole
 // page goes to Google and comes back here with an ID token (no other site's storage involved).
 const GCID='162845559523-96cd33d1kjb1gclrm15e52ggutmr3r5a.apps.googleusercontent.com';
@@ -318,12 +375,14 @@ async function cloudPut(t){const now=localT()||Date.now();
   const r=await fetch(docUrl(t.uid),{method:'PATCH',headers:{Authorization:'Bearer '+t.id,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(clean(S))},t:{integerValue:String(now)},v:{integerValue:'1'},win:{stringValue:JSON.stringify(nextWin())}}})});
   if(!r.ok)throw new Error('put')}
 // The next likely rain, for the daily alerts: same window as the top card.
-function nextWin(){try{const m=model(),t=today();if(m.pregNow||m.waitingPost||!m.hasPred||!m.next)return null;
+function nextWin(){try{const m=model(),t=today();if(m.pregNow)return{preg:true};if(m.waitingPost||!m.hasPred||!m.next)return null;
   const open=S.p.length&&!S.p[S.p.length-1].e&&diff(parse(S.p[S.p.length-1].s),t)<=10;
   let nx=m.next;if(!open)while(nx<=t)nx=add(nx,m.avg);
-  return{a:iso(add(nx,-m.margin)),b:iso(add(nx,m.margin)),avg:Math.round(m.avg),last:iso(m.last)}}catch(e){return null}}
+  return{a:iso(add(nx,-m.margin)),b:iso(add(nx,m.margin)),avg:Math.round(m.avg),last:iso(m.last),len:m.len,rn:regInfo(m).n,heavy:!!m.heavyRep}}catch(e){return null}}
 const cleanSym=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-400).forEach(k=>{const v=o[k]||{},x={};if([1,2,3].includes(v.f))x.f=v.f;if([0,1,2,3].includes(v.p))x.p=v.p;if('f' in x||'p' in x)r[k]=x});return r};
-function clean(r){return{sym:cleanSym(r.sym),p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
+const cleanJ=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-500).forEach(k=>{const v=o[k]||{},x={};if([0,1,2,3,4].includes(v.m))x.m=v.m;if([0,1,2].includes(v.sl))x.sl=v.sl;if([0,1].includes(v.h))x.h=v.h;if(Object.keys(x).length)r[k]=x});return r};
+const cleanCity=c=>c&&typeof c.n==='string'&&isFinite(c.lat)&&isFinite(c.lon)?{n:c.n.slice(0,80),lat:+c.lat,lon:+c.lon}:null;
+function clean(r){return{j:cleanJ(r.j),city:cleanCity(r.city),ram:!!r.ram,qada:r.qada&&typeof r.qada==='object'?Object.fromEntries(Object.entries(r.qada).filter(([k,v])=>/^\d{4}$/.test(k)&&v>=0&&v<=60).map(([k,v])=>[k,Math.round(v)])):{},trust:typeof r.trust==='string'?r.trust.slice(0,40):'',cheer:+r.cheer||0,sym:cleanSym(r.sym),p:r.p.map(x=>({s:x.s,e:x.e||null})),cycle:+r.cycle||28,len:+r.len||5,dis:Array.isArray(r.dis)?r.dis.map(String):[],preg:r.preg&&typeof r.preg.start==='string'?{start:r.preg.start,end:typeof r.preg.end==='string'?r.preg.end:null}:null}}
 const valid=r=>r&&Array.isArray(r.p)&&r.p.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)&&(!x.e||/^\d{4}-\d\d-\d\d$/.test(x.e)));
 async function ensureAcct(){if(acct)return;const c=newCode();tok=await fbAuth(c,true);acct={code:c,uid:tok.uid};localStorage.setItem(AKEY,JSON.stringify(acct))}
 async function push(){if(!hasData()&&!acct)return;if(busy){again=true;return}busy=true;setSync('wait');
@@ -335,7 +394,7 @@ function setSync(k){const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
     local:'البيانات محفوظة في هذا الهاتف، وتُرفع نسخة منها إلى السحابة بعد تسجيل أول مطر.',
     err:'لم تُرفع النسخة الآن (ربما لا يوجد إنترنت). البيانات محفوظة في الهاتف وستُرفع تلقائيًا لاحقًا.',
     wait:'جارٍ رفع نسخة إلى السحابة…'}[k];
-  const el=$('sync');if(el)el.textContent=t;codeUI()}
+  const el=$('sync');if(el)el.textContent=t;const sm=$('saveMark');if(sm)sm.textContent={ok:'✓ محفوظ في السحابة',local:'محفوظ في هذا الهاتف',err:'محفوظ في الهاتف، ويُرفع عند عودة الإنترنت',wait:'جارٍ الحفظ…'}[k]||'';codeUI()}
 function codeUI(){const g=$('gNote');if(!g)return;const on=!!(acct&&acct.google);
   g.textContent=on?'بياناتك مرتبطة بحساب Google: '+acct.google+'. على هاتف جديد يكفي أن تضغطي «الدخول بحساب Google».':'اربطي بياناتك بحساب Google، فتستعيدينها على أي هاتف جديد بمجرد الدخول به.';
   $('gBtn').hidden=on;$('outBtn').hidden=!on}
@@ -365,7 +424,7 @@ async function nEnable(){
   localStorage.setItem(NKEY,'1');
   await cloudPut(await token());
   try{await reg.showNotification('غيمة',{body:'تم تفعيل التنبيهات.',icon:'icon-192.png',lang:'ar',dir:'rtl',tag:'ghayma'})}catch(e){}}
-async function nDisable(quiet){localStorage.removeItem(NKEY);
+async function nDisable(quiet){localStorage.removeItem(NKEY);try{const p=JSON.parse(localStorage.getItem('ghayma.pill')||'null');if(p&&p.on)localStorage.setItem('ghayma.pill',JSON.stringify({...p,on:false}))}catch(e){}
   try{const s=await (await navigator.serviceWorker.ready).pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
   if(acct)try{await pushPut(await token(),{on:{booleanValue:false},sub:{stringValue:''}})}catch(e){if(!quiet)throw e}}
 async function connect(){
@@ -432,10 +491,11 @@ function model(){
   const longP=closed.filter(x=>x.d>8);
   if(longP.length){const lp=longP[longP.length-1];if(longP.length>=2||lp.d>14)A(3,'d'+lp.s,'المطر يطول أكثر من 8 أيام'+(longP.length>=2?' بشكل متكرر ('+tm(longP.length)+' مؤخرًا).':' (استمر '+nd(lp.d)+').'));else if(closed.slice(-3).includes(lp))A(2,'d'+lp.s,'استمر المطر الأخير '+nd(lp.d)+'، والطبيعي 8 أيام أو أقل.')}
   const shortP=closed.slice(-4).filter(x=>x.d<=2);if(shortP.length>=2)A(1,'q'+shortP[shortP.length-1].s,'المطر قصير جدًا (يومان أو أقل) في '+shortP.length+' من آخر الأشهر.');
+  let heavyRep=false;
   {const sy=S.sym||{},per=S.p.filter(x=>!inter.includes(x)).slice(-3).map(x=>{const e=x.e||iso(t),ds=Object.keys(sy).filter(k=>k>=x.s&&k<=e);return{s:x.s,heavy:ds.filter(k=>sy[k].f===3).length,pain:ds.some(k=>sy[k].p===3)}});
     const pn=per.filter(x=>x.pain);if(pn.length>=2)A(2,'pn'+pn[pn.length-1].s,'الألم الشديد تكرر مع المطر ('+pn.length+' من آخر 3 مرات). يستحسن أن تذكريه للطبيب، فلا يلزمك تحمّل ألم يعيق يومك.');
     const hv=per.filter(x=>x.heavy>=1),hl=per.filter(x=>x.heavy>=4);
-    if(hl.length||hv.length>=2){const x=(hl.length?hl:hv).slice(-1)[0];A(2,'hv'+x.s,(hl.length?'كان المطر غزيرًا '+nd(x.heavy)+'.':'المطر الغزير تكرر ('+hv.length+' من آخر 3 مرات).')+' إن احتجتِ تغيير الحماية كل ساعة أو ساعتين، أو شعرتِ بتعب ودوخة، فراجعي الطبيب.')}}
+    if(hl.length||hv.length>=2){heavyRep=true;const x=(hl.length?hl:hv).slice(-1)[0];A(2,'hv'+x.s,(hl.length?'كان المطر غزيرًا '+nd(x.heavy)+'.':'المطر الغزير تكرر ('+hv.length+' من آخر 3 مرات).')+' الغزارة المتكررة قد تُنقص الحديد، فالعدس والخضار الورقية مفيدة، واسألي الطبيب عن تحليل دم للحديد. وإن احتجتِ تغيير الحماية كل ساعة أو ساعتين، أو شعرتِ بتعب ودوخة، فراجعي الطبيب.')}}
   const recentInter=inter.filter(x=>diff(parse(x.s),t)<=183);
   if(recentInter.length){const x=recentInter[recentInter.length-1];A(recentInter.length>=2?3:2,'g'+x.s,'نزل مطر بين موعدين'+(recentInter.length>=2?' أكثر من مرة خلال 6 أشهر.':' ('+fmtS(parse(x.s))+').'))}
   const ab=r6.filter(c=>c<24||c>38);
@@ -452,7 +512,7 @@ function model(){
   const alerts=al.filter(a=>!seen.includes(a.id)).sort((a,b)=>b.lv-a.lv);
   const mean=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
   const trend=!PE&&cycles.length>=8?mean(cycles.slice(-4))-mean(cycles.slice(-8,-4)):0;
-  return{cyc,waitingPost,preAvg:mean(preC.slice(-6)),postAvg:postC.length>=2?mean(postC):null,trend,pregNow,PG,avg,margin,len,last,next:cyc[1]||null,risk,hi,near,ov,rain,pred,cycles:recent,shortest,longest,hasPred,hasRisk,irregular,alerts};
+  return{heavyRep,inter,allAlerts:al.slice().sort((a,b)=>b.lv-a.lv),cyc,waitingPost,preAvg:mean(preC.slice(-6)),postAvg:postC.length>=2?mean(postC):null,trend,pregNow,PG,avg,margin,len,last,next:cyc[1]||null,risk,hi,near,ov,rain,pred,cycles:recent,shortest,longest,hasPred,hasRisk,irregular,alerts};
 }
 
 function render(){
@@ -492,7 +552,7 @@ function render(){
   }
   const ab=$('alert'),top=m.alerts.slice(0,3),lv=top.length?top[0].lv:0;ab.hidden=!top.length;
   if(top.length){ab.className='alert lv'+lv;$('alertList').innerHTML='';top.forEach(a=>{const li=document.createElement('li');li.textContent=a.t;$('alertList').append(li)});
-    $('alertSub').textContent=lv>=3?'مهم: أخبري أنيس اليوم، فقد يلزم مراجعة الطبيب.':lv==2?'يُستحسن أن تخبري أنيس ليطّلع على الأمر.':'للعلم فقط.';
+    {const who=(S.trust||'').trim();$('alertSub').textContent=lv>=3?(who?'مهم: أخبري '+who+' اليوم، فقد يلزم مراجعة الطبيب.':'مهم: قد يلزم مراجعة الطبيب قريبًا.'):lv==2?(who?'يُستحسن أن تخبري '+who+' ليطّلع على الأمر.':'يُستحسن أن تنتبهي لهذا، وأن تذكريه للطبيب إن تكرر.'):'للعلم فقط.'}
     ab.dataset.ids=top.map(a=>a.id).join(' ')}
   $('pregYes').hidden=!top.some(a=>/^[xa]/.test(a.id));
   $('bars').innerHTML=m.cycles.slice(-8).map(c=>'<div class="bar"><i style="height:'+Math.max(8,Math.min(100,(c-15)/30*100))+'%"></i><span>'+c+'</span></div>').join('');
@@ -502,6 +562,7 @@ function render(){
   cm.hidden=!ct;cm.textContent=ct;
   $('stCycle').textContent=m.hasPred?nd(m.avg)+'':'–';$('stLen').textContent=nd(m.len)+'';
   M=m;drawStack();
+  try{friendUI(m);yearUI(m);const pt=patterns(m);$('pat').hidden=!pt;if(pt)$('pat').textContent='يتكرر قبل المطر: '+pt.join('، ')+'. هذا شائع، ويفيد ذكره للطبيب إن أزعجك.'}catch(e){}
   riskUI();
   const list=S.p.map((x,i)=>({x,i})).reverse();
   $('hist').innerHTML=list.length?list.map(({x,i})=>{
@@ -518,7 +579,7 @@ function openDate(mode,i){
   else{const p=S.p[i];$('dTitle').textContent='تعديل';$('dStart').value=p.s;$('dStart').disabled=false;$('dEnd').value=p.e||'';$('endWrap').hidden=false;$('delRow').hidden=false;$('dDel').textContent='حذف هذا الشهر';$('dDel').dataset.c=''}
   $('sheetDate').hidden=false;$('sheetDate').dataset.mode=mode;
 }
-function closeSheets(){$('sheetDate').hidden=true;$('sheetSet').hidden=true;$('sheetDay').hidden=true}
+function closeSheets(){$('sheetDate').hidden=true;$('sheetSet').hidden=true;$('sheetDay').hidden=true;$('sheetJ').hidden=true}
 
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const d=parse(S.p[+b.dataset.i].s);view=new Date(d.getFullYear(),d.getMonth(),1);render();$('mscroll').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});$('dayInfo').textContent='المسي أي يوم لتعديله'});
 $('dCancel').addEventListener('click',closeSheets);
@@ -670,7 +731,7 @@ $('sSave').addEventListener('click',()=>{
 });
 $('bWipe').addEventListener('click',()=>{
   const b=$('bWipe');if(!b.dataset.c){b.dataset.c='1';b.textContent='اضغطي مرة أخرى لمسح كل شيء';return}
-  S={p:[],cycle:28,len:5,dis:[],preg:null};save();closeSheets();render();
+  S={p:[],cycle:28,len:5,dis:[],preg:null,trust:''};save();closeSheets();render();
 });
 $('gBtn').addEventListener('click',async()=>{const b=$('gBtn');b.disabled=true;$('gErr').textContent='جارٍ الدخول…';
   if(isIOS){try{googleRedirect()}catch(e){b.disabled=false;$('gErr').textContent='تعذّر فتح صفحة Google. أعيدي المحاولة.'}return}
@@ -683,7 +744,7 @@ async function signOut(){
   if(hasData())await cloudPut(await token());
   if(localStorage.getItem(NKEY))await nDisable(true);
   try{if(fbm||acct.google)await (await sdk()).auth.signOut()}catch(e){}
-  acct=null;tok=null;lastUp=null;S={p:[],cycle:28,len:5,dis:[],preg:null};
+  acct=null;tok=null;lastUp=null;S={p:[],cycle:28,len:5,dis:[],preg:null,trust:''};
   try{[KEY,AKEY,TKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}
   render();setSync('local');nUI()}
 $('nBtn').addEventListener('click',async()=>{const b=$('nBtn');$('nErr').textContent='';b.disabled=true;
@@ -696,6 +757,137 @@ $('outBtn').addEventListener('click',async()=>{const b=$('outBtn');
   try{await signOut();closeSheets();$('gErr').textContent=''}
   catch(e){tok=null;$('gErr').textContent='تعذّر رفع آخر نسخة، فلم أخرج حتى لا تضيع بياناتك. تأكدي من الإنترنت ثم أعيدي المحاولة.'}
   finally{b.disabled=false;b.dataset.c='';b.textContent='تسجيل الخروج'}});
+
+// ---------- Friend: tips by phase, weather, mood, encouragement, Ramadan ----------
+let TIPS=null;
+Promise.resolve().then(()=>fetch('tips.json')).then(r=>r.ok?r.json():null).then(j=>{if(j){TIPS=j;render()}}).catch(()=>{});
+const dayNo=d=>Math.round(parse(iso(d))/864e5);
+const nd0=n=>n?nd(n):'لا شيء';
+const pickD=(list,seed)=>list&&list.length?list[((seed%list.length)+list.length)%list.length]:null;
+function phaseOf(m,t){if(!m||!m.last||m.pregNow||m.waitingPost)return null;const d=diff(m.last,t);if(d<0)return null;
+  const L=S.p[S.p.length-1],open=L&&!L.e&&diff(parse(L.s),t)<=10;
+  if(open||d<m.len)return'rain';const o=m.avg-14;if(d>=m.avg)return null;if(d<o-5)return'after';if(d<=o+1)return'middle';return'before'}
+const seasonOf=(d,lat)=>{const k=['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][d.getMonth()];return lat<0?{winter:'summer',summer:'winter',spring:'autumn',autumn:'spring'}[k]:k};
+function regInfo(m){const c=m.cycles||[];let n=0;for(let i=c.length-1;i>=0&&c[i]>=24&&c[i]<=38;i--)n++;const r=c.slice(-n);return{n:n>=3&&Math.max(...r)-Math.min(...r)<=9?n:0}}
+const milestone=n=>n>=12?12:n>=6?6:n>=3?3:0;
+const WXK='ghayma.wx';
+async function weather(){const c=S.city;if(!c)return null;const k=iso(today())+'|'+c.lat+','+c.lon;
+  try{const w=JSON.parse(localStorage.getItem(WXK)||'null');if(w&&w.k===k)return w}catch(e){}
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lon+'&daily=temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=1');if(!r.ok)return null;
+    const d=(await r.json()).daily,w={k,tmax:d.temperature_2m_max[0],tmin:d.temperature_2m_min[0],uv:d.uv_index_max[0]};localStorage.setItem(WXK,JSON.stringify(w));return w}catch(e){return null}}
+function wxTip(w,seed){if(!w||!TIPS)return null;let k=null,v={};
+  if(w.tmax>=32){k='hot';v.temp=Math.round(w.tmax)}else if(w.tmin<=7){k='cold';v.temp=Math.round(w.tmin)}else if(w.uv>=8){k='uv';v.uv=Math.round(w.uv)}
+  if(!k)return null;const x=pickD(TIPS.weather[k],seed);return x&&{t:x.t.replace('{temp}',v.temp).replace('{uv}',v.uv),s:x.s}}
+const HF=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',month:'numeric',day:'numeric'})}catch(e){return null}})();
+const hij=d=>{if(!HF)return null;try{const p=HF.formatToParts(d),g=k=>parseInt(p.find(x=>x.type===k).value,10);return{y:g('year'),m:g('month'),d:g('day')}}catch(e){return null}};
+function ramInfo(m,t){const h=hij(t);if(!h)return null;const y=h.m>=9?h.y:h.y-1;let first=null,cnt=0;
+  for(let d=add(t,-400);d<=add(t,40);d=add(d,1)){const x=hij(d);if(x&&x.y===y&&x.m===9){if(!first)first=d;if(d<=t&&m.rain.has(iso(d)))cnt++}}
+  return first?{y,now:h.m===9&&h.y===y,cnt}:null}
+function friendUI(m){const t=today(),seed=dayNo(t),ph=phaseOf(m,t);if(!TIPS){$('friend').hidden=true;return}
+  let tip=m.pregNow?null:ph?pickD(TIPS.phase[ph],seed):null;
+  if(!tip)tip=pickD(TIPS.season[seasonOf(t,S.city?S.city.lat:1)],seed);
+  if(m.heavyRep&&ph==='rain')tip=pickD(TIPS.iron,seed)||tip;
+  $('fTip').textContent=tip?tip.t:'';$('fSrc').textContent=tip&&tip.s?'المصدر: '+tip.s:'';
+  const fw=$('fWeather');fw.hidden=true;
+  if(S.city)weather().then(w=>{const x=wxTip(w,seed);if(x){fw.textContent=x.t+(x.s?' (المصدر: '+x.s+')':'');fw.hidden=false}});
+  const ms=milestone(regInfo(m).n),fc=$('fCheer');
+  if(ms>(S.cheer||0)){fc.textContent=pickD(TIPS.cheer,ms).t.replace('{n}',ms);fc.dataset.ms=ms;fc.hidden=false}else fc.hidden=true;
+  const mood=(S.j||{})[iso(t)]||{};
+  $('fMood').hidden=!(ph==='rain'&&mood.m===undefined);
+  const rp=$('fMoodReply');if(ph==='rain'&&mood.m!==undefined){const r=pickD(TIPS.mood[mood.m],seed);rp.textContent=r?r.t:'';rp.hidden=!r}else rp.hidden=true;
+  const fr=$('fRam');fr.hidden=true;
+  if(S.ram){const r=ramInfo(m,t);if(r&&(r.now||r.cnt)){const done=(S.qada||{})[r.y]||0,left=Math.max(0,r.cnt-done);
+    let tx=r.now?'رمضان مبارك. ':'';tx+=r.cnt?'أيام المطر في رمضان '+r.y+': '+nd(r.cnt)+'.'+(!done?' لم تقضِ منها شيئًا بعد.':left?' قضيتِ منها '+nd(done)+'، وبقي '+nd(left)+'.':' قضيتِها كلها، تقبّل الله.'):'لا أيام مطر مسجلة في رمضان حتى الآن.';
+    if(r.now&&ph!=='rain'){const rt=pickD(TIPS.ramadan,seed);if(rt)tx+=' '+rt.t+' (المصدر: '+rt.s+')'}
+    $('ramText').textContent=tx;$('qadaRow').hidden=!r.cnt;$('qadaRow').dataset.y=r.y;$('qPlus').disabled=left<=0;$('qMinus').disabled=done<=0;fr.hidden=false}}
+  $('friend').hidden=false}
+$('fCheer').addEventListener('click',()=>{S.cheer=+$('fCheer').dataset.ms||0;save();render()});
+$('qPlus').addEventListener('click',()=>{const y=$('qadaRow').dataset.y;S.qada={...(S.qada||{}),[y]:((S.qada||{})[y]||0)+1};save();render()});
+$('qMinus').addEventListener('click',()=>{const y=$('qadaRow').dataset.y;S.qada={...(S.qada||{}),[y]:Math.max(0,((S.qada||{})[y]||0)-1)};save();render()});
+// Journal: mood, sleep, headache per day
+let jk=null;
+function jUI(){const v=(S.j||{})[jk]||{};document.querySelectorAll('#sheetJ .chips').forEach(c=>c.querySelectorAll('button').forEach(b=>b.classList.toggle('on',v[c.dataset.f]===+b.dataset.v)))}
+function setJ(k,f,v){S.j=S.j||{};const o={...(S.j[k]||{})};if(o[f]===v)delete o[f];else o[f]=v;if(Object.keys(o).length)S.j[k]=o;else delete S.j[k];save()}
+$('jOpen').addEventListener('click',()=>{jk=iso(today());$('jTitle').textContent='مفكرة اليوم، '+fmt(today());jUI();$('sheetJ').hidden=false});
+$('jClose').addEventListener('click',()=>{$('sheetJ').hidden=true;render()});
+$('sheetJ').addEventListener('click',e=>{const b=e.target.closest('.chips button[data-v]');if(!b)return;setJ(jk,b.closest('.chips').dataset.f,+b.dataset.v);jUI()});
+$('moodChips').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;setJ(iso(today()),'m',+b.dataset.v);render()});
+function patterns(m){const J=S.j||{},keys=Object.keys(J);if(keys.length<10)return null;
+  const starts=S.p.map(x=>x.s).filter((s,i,a)=>!i||diff(parse(a[i-1]),parse(s))>=15);if(starts.length<3)return null;
+  const before=new Set();starts.slice(1).forEach(s=>{for(let i=1;i<=5;i++)before.add(iso(add(parse(s),-i)))});
+  const out=[];[['h',v=>v.h===1,'الصداع'],['sl',v=>v.sl>=1,'قلة النوم أو تقطّعه'],['m',v=>v.m>=1,'تعكّر المزاج']].forEach(([f,fn,name])=>{let B=0,Bs=0,O=0,Os=0;
+    keys.forEach(k=>{const v=J[k];if(!(f in v))return;if(before.has(k)){B++;if(fn(v))Bs++}else if(!m.rain.has(k)){O++;if(fn(v))Os++}});
+    if(B>=5&&Bs>=3&&Bs/B>=0.4&&Bs/B>=2*(O?Os/O:0))out.push(name)});
+  return out.length?out:null}
+function yearUI(m){const st=S.p.map(x=>x.s).filter((s,i,a)=>!i||diff(parse(a[i-1]),parse(s))>=15),t=today();let h='';
+  for(let i=Math.max(0,st.length-12);i<st.length;i++){const a=parse(st[i]),b=i+1<st.length?add(parse(st[i+1]),-1):t,n=Math.max(1,Math.min(50,diff(a,b)+1));let c='';
+    for(let k=0;k<n;k++)c+='<i'+(m.rain.has(iso(add(a,k)))?' class="r"':'')+'></i>';h+='<div class="yr"><span>'+fmtS(a)+'</span>'+c+'</div>'}
+  $('year').innerHTML=h||'<p class="note" style="margin:0">يظهر بعد تسجيل أول مطر.</p>'}
+// Settings: city, daily reminder, Ramadan, look, trusted person
+function cityUI(){$('cityNote').textContent=S.city?'مدينتك: '+S.city.n+'. تصلك نصائح حسب طقسها.':'اختاري مدينتك لتصلك نصائح حسب طقس اليوم. لا يُرسل إلى خدمة الطقس إلا موقع المدينة.';$('cityDel').hidden=!S.city}
+$('citySearch').addEventListener('click',async()=>{const q=$('cityIn').value.trim(),r=$('cityRes');if(!q)return;r.innerHTML='<p class="note">جارٍ البحث…</p>';
+  try{const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=ar&format=json&name='+encodeURIComponent(q))).json(),L=j.results||[];
+    r.innerHTML=L.length?L.map((c,i)=>'<button type="button" data-i="'+i+'"></button>').join(''):'<p class="note">لم أجد مدينة بهذا الاسم.</p>';
+    r.querySelectorAll('button').forEach(b=>{const c=L[+b.dataset.i];b.textContent=[c.name,c.admin1,c.country].filter(Boolean).join('، ');
+      b.addEventListener('click',()=>{S.city={n:c.name,lat:Math.round(c.latitude*100)/100,lon:Math.round(c.longitude*100)/100};save();r.innerHTML='';$('cityIn').value='';cityUI();render()})})}
+  catch(e){r.innerHTML='<p class="note">تعذّر البحث الآن. تأكدي من الإنترنت.</p>'}});
+$('cityDel').addEventListener('click',()=>{S.city=null;save();try{localStorage.removeItem(WXK)}catch(e){}cityUI();render()});
+const PKEY='ghayma.pill';
+const pill=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'null')||{on:false,h:21}}catch(e){return{on:false,h:21}}};
+function pillUI(){const p=pill(),sel=$('pillH');if(!sel.options.length)for(let h=0;h<24;h++)sel.add(new Option(pad(h)+':00',String(h)));sel.value=String(p.h);
+  const on=p.on&&nOn();$('pillBtn').textContent=on?'إيقاف التذكير':'تشغيل التذكير';$('pillBtn').classList.toggle('primary',!on)}
+async function pillSet(on,h){$('pillErr').textContent='';$('pillBtn').disabled=true;
+  try{if(on&&!nOn())await nEnable();if(acct||on){await ensureAcct();await pushPut(await token(),{pillOn:{booleanValue:on},pillH:{integerValue:String(h)}})}localStorage.setItem(PKEY,JSON.stringify({on,h}))}
+  catch(e){$('pillErr').textContent=NERR[e.message]||'تعذّر الآن. تأكدي من الإنترنت وحاولي مجددًا.'}
+  $('pillBtn').disabled=false;pillUI();nUI()}
+$('pillBtn').addEventListener('click',()=>{const p=pill();pillSet(!(p.on&&nOn()),+$('pillH').value)});
+$('pillH').addEventListener('change',()=>{const p=pill(),h=+$('pillH').value;if(p.on&&nOn())pillSet(true,h);else localStorage.setItem(PKEY,JSON.stringify({on:false,h}))});
+function ramUI(){$('ramBtn').textContent=S.ram?'إيقاف وضع رمضان':'تشغيل وضع رمضان'}
+$('ramBtn').addEventListener('click',()=>{S.ram=!S.ram;save();ramUI();render()});
+const UIK='ghayma.ui';
+const uiPref=()=>{try{return JSON.parse(localStorage.getItem(UIK)||'{}')||{}}catch(e){return{}}};
+function applyUI(){const u=uiPref(),r=document.documentElement;if(u.th)r.dataset.theme=u.th;else delete r.dataset.theme;document.body.style.zoom=u.z&&u.z!=1?String(u.z):'';
+  [['thChips','th',''],['zChips','z','1']].forEach(([id,k,d])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(u[k]===undefined?d:u[k])===b.dataset.v)))}
+['thChips','zChips'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const u=uiPref();if(id==='thChips')u.th=b.dataset.v;else u.z=+b.dataset.v;localStorage.setItem(UIK,JSON.stringify(u));applyUI()}));
+$('trustSave').addEventListener('click',()=>{S.trust=$('trustIn').value.trim().slice(0,40);save();render();$('trustSave').textContent='حُفظ';setTimeout(()=>$('trustSave').textContent='حفظ',1500)});
+$('openSet').addEventListener('click',()=>{cityUI();pillUI();ramUI();applyUI();$('trustIn').value=S.trust||'';$('cityRes').innerHTML=''});
+applyUI();
+// Doctor report: built as a page, drawn to PDF in the phone (no data leaves it except the libraries' download).
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function reportHTML(m){const t=today(),FL=['–','خفيفة','متوسطة','غزيرة'],PN=['لا يوجد','خفيف','متوسط','شديد'],sy=S.sym||{};
+  const P=S.p.slice(-12),rows=P.map(x=>{const s=parse(x.s),e=x.e?parse(x.e):null,n=e?diff(s,e)+1:null,nx=S.p[S.p.indexOf(x)+1],cyc=nx?diff(s,parse(nx.s)):null;
+    const ds=Object.keys(sy).filter(k=>k>=x.s&&k<=(x.e||iso(t))),f=Math.max(0,...ds.map(k=>sy[k].f||0)),p=Math.max(-1,...ds.map(k=>sy[k].p===undefined?-1:sy[k].p));
+    return '<tr><td>'+fmtS(s)+' '+s.getFullYear()+'</td><td>'+(e?fmtS(e):'مستمر')+'</td><td>'+(n||'–')+'</td><td>'+(cyc||'–')+'</td><td>'+FL[f]+'</td><td>'+(p<0?'–':PN[p])+'</td></tr>'}).join('');
+  const td='style="border:1px solid #ccc;padding:6px 8px;text-align:center"';
+  const L=[];if(m.cycles.length)L.push('متوسط طول الشهر: '+m.avg+' يومًا (أقصر '+m.shortest+'، أطول '+m.longest+')');L.push('متوسط أيام المطر: '+m.len);
+  L.push('عدد الأشهر المحسوبة: '+m.cycles.length);if(m.cycles.length>=3)L.push('الانتظام: '+(m.irregular?'غير منتظمة':'منتظمة'));
+  if(m.last)L.push('آخر مطر بدأ: '+fmt(m.last)+' '+m.last.getFullYear());
+  if(S.preg)L.push('حمل مسجل منذ '+fmtS(parse(S.preg.start))+(S.preg.end?' وانتهى '+fmtS(parse(S.preg.end)):' (مستمر)'));
+  const inter=(m.inter||[]).slice(-6).map(x=>fmtS(parse(x.s))+' '+parse(x.s).getFullYear()),al=(m.allAlerts||[]).map(a=>a.t),pt=patterns(m);
+  return '<h1 style="font-size:24px;margin:0 0 4px">تقرير غيمة</h1><p style="margin:0 0 16px;color:#555">أُنشئ '+fmt(t)+' '+t.getFullYear()+'. من تسجيل صاحبة الهاتف.</p>'
+   +'<h2 style="font-size:17px;margin:12px 0 6px">ملخص</h2><ul style="margin:0;padding-inline-start:20px">'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+   +'<h2 style="font-size:17px;margin:16px 0 6px">آخر الأشهر</h2><table style="border-collapse:collapse;width:100%;font-size:14px"><tr>'+['البداية','النهاية','أيام المطر','طول الشهر','الكمية الأعلى','الألم الأشد'].map(h=>'<th '+td+'>'+h+'</th>').join('')+'</tr>'+rows.replace(/<td>/g,'<td '+td+'>')+'</table>'
+   +(inter.length?'<h2 style="font-size:17px;margin:16px 0 6px">مطر بين موعدين</h2><p style="margin:0">'+inter.join('، ')+'</p>':'')
+   +(al.length?'<h2 style="font-size:17px;margin:16px 0 6px">ملاحظات التطبيق</h2><ul style="margin:0;padding-inline-start:20px">'+al.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
+   +(pt?'<h2 style="font-size:17px;margin:16px 0 6px">من المفكرة</h2><p style="margin:0">يتكرر قبل المطر: '+pt.join('، ')+'.</p>':'')
+   +'<p style="margin:20px 0 0;color:#666;font-size:12px">المطر: أيام النزول الشهري. هذا التقرير من تسجيل المستخدمة، ولا يُعد تشخيصًا.</p>'}
+const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.append(x)});
+$('repBtn').addEventListener('click',async()=>{const n=$('repNote'),b=$('repBtn');b.disabled=true;n.textContent='جارٍ إعداد التقرير…';const z=document.body.style.zoom;
+  try{if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    document.body.style.zoom='';const box=document.createElement('div');box.dir='rtl';box.lang='ar';
+    box.style.cssText='position:fixed;left:-10000px;top:0;width:760px;padding:32px;background:#fff;color:#111;font:15px/1.7 Tajawal,system-ui,sans-serif';
+    box.innerHTML=reportHTML(model());document.body.append(box);
+    let cv;try{cv=await html2canvas(box,{scale:2,backgroundColor:'#ffffff'})}finally{box.remove();document.body.style.zoom=z}
+    const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),ph=Math.floor(cv.width*H/W);
+    for(let y=0,pg=0;y<cv.height;y+=ph,pg++){const c=document.createElement('canvas');c.width=cv.width;c.height=Math.min(ph,cv.height-y);
+      c.getContext('2d').drawImage(cv,0,y,cv.width,c.height,0,0,cv.width,c.height);if(pg)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,W,c.height*W/cv.width)}
+    const name='ghayma-report-'+iso(today())+'.pdf',blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+    if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'تقرير غيمة'})}catch(e){if(e.name!=='AbortError')throw e}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+    n.textContent='التقرير جاهز في التنزيلات. احفظيه أو أرسليه للطبيب.'}
+  catch(e){document.body.style.zoom=z;n.textContent='تعذّر إنشاء التقرير الآن. تأكدي من الإنترنت وحاولي مجددًا.'}
+  b.disabled=false});
 connect();googleReturn();
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
