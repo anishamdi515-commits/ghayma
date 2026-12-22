@@ -196,6 +196,7 @@ textarea{min-height:90px;direction:ltr}
   <p class="note" style="margin-top:0">كل سطر شهر، والمربعات الملوّنة أيام المطر. التشابه بين السطور يعني الانتظام.</p>
   <div class="year" id="year"></div>
   <div class="row" style="margin-top:14px"><button type="button" id="repBtn">تقرير للطبيب (PDF)</button></div>
+  <div id="repLang" hidden><p class="fq">لغة التقرير</p><div class="chips"><button type="button" data-v="ar">العربية</button><button type="button" data-v="fr">Français</button><button type="button" data-v="en">English</button></div></div>
   <p class="note" id="repNote"></p>
   <h2 style="margin-top:16px">السجل</h2>
   <ul id="hist"></ul>
@@ -257,15 +258,10 @@ textarea{min-height:90px;direction:ltr}
       <div class="row"><input type="month" id="cxLast" aria-label="آخر فحص"><select id="cxYears" aria-label="كل كم سنة"><option value="3">كل 3 سنوات</option><option value="5">كل 5 سنوات</option><option value="10">كل 10 سنوات</option></select></div>
       <div class="row"><button type="button" id="cxSave">حفظ</button></div><p class="note" id="cxNote"></p></details>
     <details><summary>الوزن (اختياري)</summary><div class="row"><input type="number" id="wtIn" step="0.1" min="25" max="250" inputmode="decimal" placeholder="كغ"><button type="button" id="wtAdd" style="flex:0 0 auto">حفظ</button></div><ul class="mini" id="wtList"></ul></details>
-    <details><summary>أوضاع خاصة</summary>
-      <label class="chk"><input type="checkbox" id="xTtc"> أخطط للحمل: تُعرض الأيام الأنسب بدل أيام الخطر</label>
-      <label class="chk"><input type="checkbox" id="xBf"> أرضع الآن: قد يتأخر المطر، فيتوقف التوقع وتنبيهات التأخر</label>
-      <p class="note" id="specNote"></p></details>
     <details><summary>عدّاد على أيقونة التطبيق</summary><label class="chk"><input type="checkbox" id="xBadge"> أظهري عدد الأيام الباقية على أيقونة غيمة</label><p class="note" id="badgeNote"></p></details>
     <details><summary>أخبري شخصًا</summary><p class="note" style="margin-top:0">رسالة قصيرة ترسلينها أنتِ، من واتساب أو غيره.</p><div class="row"><button type="button" id="shareBtn">إرسال رسالة</button></div></details>
     <details><summary>ملخص السنة</summary><div id="yearSum"></div></details>
     <details><summary>أسئلة شائعة</summary><div id="faq"></div></details>
-    <details><summary>نسخة احتياطية في ملف</summary><p class="note" style="margin-top:0">ملف بكل بياناتك تحتفظين به، ويمكن استرجاعه لاحقًا.</p><div class="row"><button type="button" id="bkDown">تنزيل الملف</button><button type="button" id="bkUp">استرجاع من ملف</button></div><input type="file" id="bkFile" accept="application/json,.json" hidden><p class="note" id="bkNote"></p></details>
     <div class="row" style="margin-top:12px"><button id="mClose">إغلاق</button></div>
   </div>
 </div>
@@ -282,52 +278,64 @@ textarea{min-height:90px;direction:ltr}
 </div>
 
 <div class="sheet" id="sheetSet" hidden>
-  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="panel mx" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <h2 id="sTitle">الإعدادات</h2>
-    <p class="note">تُستعمل هذه الأرقام حتى تُسجَّل شهور كافية، ثم يحسب التطبيق من الشهور المسجلة.</p>
-    <label for="sCycle">طول الشهر المعتاد (أيام)</label>
-    <input type="number" id="sCycle" min="20" max="45" inputmode="numeric">
-    <label for="sLen">أيام المطر المعتادة</label>
-    <input type="number" id="sLen" min="2" max="10" inputmode="numeric">
-    <p class="err" id="sErr"></p>
-    <div class="row"><button class="primary" id="sSave">حفظ</button><button id="sCancel">إغلاق</button></div>
-    <h2 style="margin-top:22px">الحمل</h2>
-    <p class="note" id="pgNote"></p>
-    <div class="row"><button id="pgBtn"></button></div>
-    <h2 style="margin-top:22px">مدينتك (للطقس)</h2>
-    <p class="note" id="cityNote">اختاري مدينتك لتصلك نصائح حسب طقس اليوم. لا يُرسل إلى خدمة الطقس إلا اسم المدينة.</p>
-    <div class="row"><input id="cityIn" placeholder="اسم المدينة" autocomplete="off"><button id="citySearch" style="flex:0 0 auto">بحث</button></div>
-    <div class="res" id="cityRes"></div>
-    <div class="row"><button id="cityDel" hidden>إزالة المدينة</button></div>
-    <h2 style="margin-top:22px">تذكير يومي</h2>
-    <p class="note">تذكير صغير كل يوم في الساعة التي تختارينها، لحبة أو دواء أو أي شيء. نصه عام لا يذكر شيئًا.</p>
-    <div class="row"><select id="pillH" aria-label="الساعة"></select><button id="pillBtn">تشغيل التذكير</button></div>
-    <p class="err" id="pillErr"></p>
-    <h2 style="margin-top:22px">رمضان</h2>
-    <div class="row"><button id="ramBtn">تشغيل وضع رمضان</button></div>
-    <p class="note">يعدّ أيام المطر في رمضان لتعرفي ما عليك قضاؤه، ويعطي نصائح للصيام.</p>
-    <h2 style="margin-top:22px">المظهر</h2>
-    <div class="chips" id="thChips"><button type="button" data-v="">تلقائي</button><button type="button" data-v="light">فاتح</button><button type="button" data-v="dark">داكن</button></div>
-    <p class="note">التلقائي: داكن من 19:00 إلى 07:00، وفاتح بقية اليوم.</p>
-    <p class="note">حجم الخط</p>
-    <div class="chips" id="zChips"><button type="button" data-v="1">عادي</button><button type="button" data-v="1.12">كبير</button><button type="button" data-v="1.25">أكبر</button></div>
-    <h2 style="margin-top:22px">اللغة · Langue · Language</h2>
-    <div class="chips" id="langChips"><button type="button" data-v="ar">العربية</button><button type="button" data-v="fr">Français</button><button type="button" data-v="en">English</button></div>
-    <h2 style="margin-top:22px">من تخبرين عند الحاجة</h2>
-    <p class="note">حين تظهر علامة تستحق الانتباه، تقترح غيمة أن تخبري هذا الشخص. اتركيه فارغًا إن شئت.</p>
-    <div class="row"><input id="trustIn" placeholder="مثلًا: زوجي، أمي، اسم شخص" autocomplete="off"><button id="trustSave" style="flex:0 0 auto">حفظ</button></div>
-    <h2 style="margin-top:22px">التنبيهات</h2>
-    <p class="note" id="nNote"></p>
-    <div class="row"><button class="primary" id="nBtn">تفعيل التنبيهات</button></div>
-    <p class="err" id="nErr"></p>
-    <p class="note" id="nDroid" hidden>إن لم تصل التنبيهات على Android: إعدادات الهاتف ← البطارية ← تشغيل التطبيقات ← غيمة. أوقفي «الإدارة التلقائية»، وفعّلي الخيارات الثلاثة ومنها التشغيل في الخلفية.</p>
-    <h2 style="margin-top:22px">الحفظ والاسترجاع</h2>
-    <p class="note">تُرفع نسخة من بياناتك إلى السحابة تلقائيًا عند كل تعديل وكلما فتحتِ التطبيق.</p>
-    <p class="note" id="gNote"></p>
-    <div class="row"><button class="primary" id="gBtn" hidden>الدخول بحساب Google</button></div>
-    <p class="err" id="gErr"></p>
-    <div class="row"><button id="outBtn" hidden>تسجيل الخروج</button></div>
-    <div class="row"><button class="danger" id="bWipe">مسح كل البيانات</button></div>
+    <details open><summary>التنبيهات والتذكيرات</summary>
+      <p class="note" id="nNote"></p>
+      <div class="row"><button class="primary" id="nBtn">تفعيل التنبيهات</button></div>
+      <p class="err" id="nErr"></p>
+      <p class="note" id="nDroid" hidden>إن لم تصل التنبيهات على Android: إعدادات الهاتف ← البطارية ← تشغيل التطبيقات ← غيمة. أوقفي «الإدارة التلقائية»، وفعّلي الخيارات الثلاثة ومنها التشغيل في الخلفية.</p>
+      <p class="fq">تذكير يومي</p>
+      <p class="note">تذكير صغير كل يوم في الساعة التي تختارينها، لحبة أو دواء أو أي شيء. نصه عام لا يذكر شيئًا.</p>
+      <div class="row"><select id="pillH" aria-label="الساعة"></select><button id="pillBtn">تشغيل التذكير</button></div>
+      <p class="err" id="pillErr"></p>
+    </details>
+    <details><summary>الحساب والنسخ الاحتياطي</summary>
+      <p class="note">تُرفع نسخة من بياناتك إلى السحابة تلقائيًا عند كل تعديل وكلما فتحتِ التطبيق.</p>
+      <p class="note" id="gNote"></p>
+      <div class="row"><button class="primary" id="gBtn" hidden>الدخول بحساب Google</button></div>
+      <p class="err" id="gErr"></p>
+      <div class="row"><button id="outBtn" hidden>تسجيل الخروج</button></div>
+      <p class="fq">نسخة احتياطية في ملف</p>
+      <p class="note">ملف بكل بياناتك تحتفظين به، ويمكن استرجاعه لاحقًا.</p>
+      <div class="row"><button type="button" id="bkDown">تنزيل الملف</button><button type="button" id="bkUp">استرجاع من ملف</button></div><input type="file" id="bkFile" accept="application/json,.json" hidden><p class="note" id="bkNote"></p>
+      <div class="row"><button class="danger" id="bWipe">مسح كل البيانات</button></div>
+    </details>
+    <details><summary>المظهر واللغة</summary>
+      <div class="chips" id="thChips"><button type="button" data-v="">تلقائي</button><button type="button" data-v="light">فاتح</button><button type="button" data-v="dark">داكن</button></div>
+      <p class="note">التلقائي: داكن من 19:00 إلى 07:00، وفاتح بقية اليوم.</p>
+      <p class="fq">حجم الخط</p>
+      <div class="chips" id="zChips"><button type="button" data-v="1">عادي</button><button type="button" data-v="1.12">كبير</button><button type="button" data-v="1.25">أكبر</button></div>
+      <p class="fq">اللغة · Langue · Language</p>
+      <div class="chips" id="langChips"><button type="button" data-v="ar">العربية</button><button type="button" data-v="fr">Français</button><button type="button" data-v="en">English</button></div>
+    </details>
+    <details><summary>أوضاع خاصة</summary>
+      <p class="note" id="pgNote"></p>
+      <div class="row"><button id="pgBtn"></button></div>
+      <label class="chk"><input type="checkbox" id="xTtc"> أخطط للحمل: تُعرض الأيام الأنسب بدل أيام الخطر</label>
+      <label class="chk"><input type="checkbox" id="xBf"> أرضع الآن: قد يتأخر المطر، فيتوقف التوقع وتنبيهات التأخر</label>
+      <p class="note" id="specNote"></p>
+      <div class="row"><button id="ramBtn">تشغيل وضع رمضان</button></div>
+      <p class="note">يعدّ أيام المطر في رمضان لتعرفي ما عليك قضاؤه، ويعطي نصائح للصيام.</p>
+    </details>
+    <details><summary>معلومات أساسية</summary>
+      <p class="note">تُستعمل هذه الأرقام حتى تُسجَّل شهور كافية، ثم يحسب التطبيق من الشهور المسجلة.</p>
+      <label for="sCycle">طول الشهر المعتاد (أيام)</label>
+      <input type="number" id="sCycle" min="20" max="45" inputmode="numeric">
+      <label for="sLen">أيام المطر المعتادة</label>
+      <input type="number" id="sLen" min="2" max="10" inputmode="numeric">
+      <p class="err" id="sErr"></p>
+      <div class="row"><button class="primary" id="sSave">حفظ</button></div>
+      <p class="fq">مدينتك (للطقس)</p>
+      <p class="note" id="cityNote">اختاري مدينتك لتصلك نصائح حسب طقس اليوم. لا يُرسل إلى خدمة الطقس إلا اسم المدينة.</p>
+      <div class="row"><input id="cityIn" placeholder="اسم المدينة" autocomplete="off"><button id="citySearch" style="flex:0 0 auto">بحث</button></div>
+      <div class="res" id="cityRes"></div>
+      <div class="row"><button id="cityDel" hidden>إزالة المدينة</button></div>
+      <p class="fq">من تخبرين عند الحاجة</p>
+      <p class="note">حين تظهر علامة تستحق الانتباه، تقترح غيمة أن تخبري هذا الشخص. اتركيه فارغًا إن شئت.</p>
+      <div class="row"><input id="trustIn" placeholder="مثلًا: زوجي، أمي، اسم شخص" autocomplete="off"><button id="trustSave" style="flex:0 0 auto">حفظ</button></div>
+    </details>
+    <div class="row" style="margin-top:12px"><button id="sCancel">إغلاق</button></div>
   </div>
 </div>
 
@@ -881,10 +889,11 @@ $('jOpen').addEventListener('click',()=>{jk=iso(today());$('jTitle').textContent
 $('jClose').addEventListener('click',()=>{$('sheetJ').hidden=true;render()});
 $('sheetJ').addEventListener('click',e=>{const b=e.target.closest('.chips button[data-v]');if(!b)return;setJ(jk,b.closest('.chips').dataset.f,+b.dataset.v);jUI()});
 $('moodChips').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;setJ(iso(today()),'m',+b.dataset.v);render()});
-function patterns(m){const J=S.j||{},keys=Object.keys(J);if(keys.length<10)return null;
+function patterns(m){const k=patternKeys(m);return k?k.map(x=>({h:T('الصداع'),sl:T('قلة النوم أو تقطّعه'),m:T('تعكّر المزاج')})[x]):null}
+function patternKeys(m){const J=S.j||{},keys=Object.keys(J);if(keys.length<10)return null;
   const starts=S.p.map(x=>x.s).filter((s,i,a)=>!i||diff(parse(a[i-1]),parse(s))>=15);if(starts.length<3)return null;
   const before=new Set();starts.slice(1).forEach(s=>{for(let i=1;i<=5;i++)before.add(iso(add(parse(s),-i)))});
-  const out=[];[['h',v=>v.h===1,T('الصداع')],['sl',v=>v.sl>=1,T('قلة النوم أو تقطّعه')],['m',v=>v.m>=1,T('تعكّر المزاج')]].forEach(([f,fn,name])=>{let B=0,Bs=0,O=0,Os=0;
+  const out=[];[['h',v=>v.h===1,'h'],['sl',v=>v.sl>=1,'sl'],['m',v=>v.m>=1,'m']].forEach(([f,fn,name])=>{let B=0,Bs=0,O=0,Os=0;
     keys.forEach(k=>{const v=J[k];if(!(f in v))return;if(before.has(k)){B++;if(fn(v))Bs++}else if(!m.rain.has(k)){O++;if(fn(v))Os++}});
     if(B>=5&&Bs>=3&&Bs/B>=0.4&&Bs/B>=2*(O?Os/O:0))out.push(name)});
   return out.length?out:null}
@@ -920,7 +929,7 @@ function applyUI(){const u=uiPref(),r=document.documentElement;r.dataset.theme=u
   [['thChips','th',''],['zChips','z','1']].forEach(([id,k,d])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(u[k]===undefined?d:u[k])===b.dataset.v)))}
 ['thChips','zChips'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const u=uiPref();if(id==='thChips')u.th=b.dataset.v;else u.z=+b.dataset.v;localStorage.setItem(UIK,JSON.stringify(u));applyUI()}));
 $('trustSave').addEventListener('click',()=>{S.trust=$('trustIn').value.trim().slice(0,40);save();render();$('trustSave').textContent=T('حُفظ');setTimeout(()=>$('trustSave').textContent=T('حفظ'),1500)});
-$('openSet').addEventListener('click',()=>{cityUI();pillUI();ramUI();applyUI();$('trustIn').value=S.trust||'';$('cityRes').innerHTML=''});
+$('openSet').addEventListener('click',()=>{cityUI();pillUI();ramUI();applyUI();specUI();$('trustIn').value=S.trust||'';$('cityRes').innerHTML=''});
 applyUI();
 // «تلقائي» follows the clock: checked every minute and when she comes back to the app.
 setInterval(()=>{if(!uiPref().th)applyUI()},60000);
@@ -930,40 +939,118 @@ $('langChips').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.d
 $('langChips').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===LANG)return;try{localStorage.setItem('ghayma.lang',b.dataset.v)}catch(x){}location.reload()});
 // Doctor report: built as a page, drawn to PDF in the phone (no data leaves it except the libraries' download).
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function reportHTML(m){const t=today(),FL=['–',T('خفيفة'),T('متوسطة'),T('غزيرة')],PN=[T('لا يوجد'),T('خفيف'),T('متوسط'),T('شديد')],sy=S.sym||{};
-  const P=S.p.slice(-12),rows=P.map(x=>{const s=parse(x.s),e=x.e?parse(x.e):null,n=e?diff(s,e)+1:null,nx=S.p[S.p.indexOf(x)+1],cyc=nx?diff(s,parse(nx.s)):null;
-    const ds=Object.keys(sy).filter(k=>k>=x.s&&k<=(x.e||iso(t))),f=Math.max(0,...ds.map(k=>sy[k].f||0)),p=Math.max(-1,...ds.map(k=>sy[k].p===undefined?-1:sy[k].p));
-    return '<tr><td>'+fmtS(s)+' '+s.getFullYear()+'</td><td>'+(e?fmtS(e):T('مستمر'))+'</td><td>'+(n||'–')+'</td><td>'+(cyc||'–')+'</td><td>'+FL[f]+'</td><td>'+(p<0?'–':PN[p])+'</td></tr>'}).join('');
-  const td='style="border:1px solid #ccc;padding:6px 8px;text-align:center"';
-  const L=[];if(m.cycles.length)L.push(T('متوسط طول الشهر: ')+m.avg+T(' يومًا (أقصر ')+m.shortest+T('، أطول ')+m.longest+')');L.push(T('متوسط أيام المطر: ')+m.len);
-  L.push(T('عدد الأشهر المحسوبة: ')+m.cycles.length);if(m.cycles.length>=3)L.push(T('الانتظام: ')+(m.irregular?T('غير منتظمة'):T('منتظمة')));
-  if(m.last)L.push(T('آخر مطر بدأ: ')+fmt(m.last)+' '+m.last.getFullYear());
-  if(S.preg)L.push(T('حمل مسجل منذ ')+fmtS(parse(S.preg.start))+(S.preg.end?T(' وانتهى ')+fmtS(parse(S.preg.end)):T(' (مستمر)')));
-  const inter=(m.inter||[]).slice(-6).map(x=>fmtS(parse(x.s))+' '+parse(x.s).getFullYear()),al=(m.allAlerts||[]).map(a=>a.t),pt=patterns(m);
-  return T('<h1 style="font-size:24px;margin:0 0 4px">تقرير غيمة</h1><p style="margin:0 0 16px;color:#555">أُنشئ ')+fmt(t)+' '+t.getFullYear()+T('. من تسجيل صاحبة الهاتف.</p>')
-   +T('<h2 style="font-size:17px;margin:12px 0 6px">ملخص</h2><ul style="margin:0;padding-inline-start:20px">')+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
-   +T('<h2 style="font-size:17px;margin:16px 0 6px">آخر الأشهر</h2><table style="border-collapse:collapse;width:100%;font-size:14px"><tr>')+[T('البداية'),T('النهاية'),T('أيام المطر'),T('طول الشهر'),T('الكمية الأعلى'),T('الألم الأشد')].map(h=>'<th '+td+'>'+h+'</th>').join('')+'</tr>'+rows.replace(/<td>/g,'<td '+td+'>')+'</table>'
-   +(inter.length?T('<h2 style="font-size:17px;margin:16px 0 6px">مطر بين موعدين</h2><p style="margin:0">')+inter.join(T('، '))+'</p>':'')
-   +(al.length?T('<h2 style="font-size:17px;margin:16px 0 6px">ملاحظات التطبيق</h2><ul style="margin:0;padding-inline-start:20px">')+al.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
-   +(pt?T('<h2 style="font-size:17px;margin:16px 0 6px">من المفكرة</h2><p style="margin:0">يتكرر قبل المطر: ')+pt.join(T('، '))+'.</p>':'')
-   +T('<p style="margin:20px 0 0;color:#666;font-size:12px">المطر: أيام النزول الشهري. هذا التقرير من تسجيل المستخدمة، ولا يُعد تشخيصًا.</p>')}
+// Report for a clinician, in the language picked just before download (independent of the app's language).
+// Clinical terms are used here only; the rest of the app keeps its discreet wording.
+const RL={
+ar:{dir:'rtl',M:['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+ title:'تقرير الدورة الشهرية',gen:'تاريخ الإعداد',cover:'الفترة المشمولة',src:'المصدر: بيانات سجّلتها المريضة بنفسها في تطبيق غيمة.',name:'الاسم',dob:'تاريخ الولادة',
+ s1:'ملخص وفق معايير FIGO 2018',par:'المعيار',val:'القيمة لدى المريضة',ref:'المرجع',
+ lmp:'آخر طمث',cday:'اليوم {n} من الدورة الحالية',ago:'منذ {n} يوم',freq:'تواتر الدورة',fv:'الوسيط {md} يوم (المتوسط {mn}؛ المدى {a}–{b}؛ ن = {n})',freqR:'24–38 يوم',
+ reg:'انتظام الدورة',rv:'الفرق بين أقصر دورة وأطولها: {d} يوم (ن = {n})',regR:'≤ 7–9 أيام حسب العمر',
+ dur:'مدة النزف',dv:'الوسيط {md} يوم (المدى {a}–{b})',durR:'≤ 8 أيام',
+ vol:'كمية النزف (تقدير المريضة)',vv:'أيام غزيرة في {k} من النوبات المسجّلة (ن = {n})',vv0:'لا أيام غزيرة (ن = {n} من النوبات المسجّلة)',vn:'لم تُسجَّل الكمية',volR:'تقدير ذاتي',
+ imb:'نزف بين الدورات',imbv:'عددها خلال 12 شهرًا: {n} ({d})',imbR:'لا يوجد',
+ dys:'عسر الطمث',dysv:'ألم شديد في {k} من النوبات المسجّلة (ن = {n})',dysv0:'لا ألم شديد (ن = {n} من النوبات المسجّلة)',an:'؛ المسكنات: الوسيط {m} يوم لكل نوبة',dysR:'تقدير ذاتي',
+ amen:'انقطاع الطمث',amenv:'لا طمث منذ {n} يوم',amenR:'< 90 يوم',
+ stat:'الحالة المسجّلة',preg:'حمل منذ {d}',pregE:'حمل من {a} إلى {b}',bf:'رضاعة طبيعية',ttc:'تخطيط للحمل',none:'لا شيء مسجّل',contra:'وسيلة منع الحمل: غير مسجّلة',
+ na:'بيانات غير كافية',out:'خارج المرجع',
+ s2:'نوبات النزف (آخر 12)',h:['البداية','النهاية','المدة (أيام)','طول الدورة (أيام)','أقصى كمية','أقصى ألم','أيام المسكنات','ملاحظة'],
+ ong:'مستمر',im:'نزف بين الدورات',FL:['–','خفيفة','متوسطة','غزيرة'],PN:['لا يوجد','خفيف','متوسط','شديد'],
+ s3:'أعراض ما قبل الطمث (من المفكرة)',pv:'تتكرر في الأيام الخمسة التي تسبق الطمث: {l}.',pn:'لا نمط متكرر، أو بيانات المفكرة غير كافية.',P:{h:'صداع',sl:'اضطراب النوم',m:'تعكّر المزاج'},
+ s4:'الطريقة والحدود',meth:['البيانات أدخلتها المريضة يوميًا؛ الكمية والألم مقياسان ذاتيان من أربع درجات.','طول الدورة = عدد الأيام بين بدايتي طمثين متتاليين. يُصنَّف النزف الذي يبدأ بعد أقل من 15 يومًا من بداية طمث (أو أقل من 20 يومًا ويستمر 3 أيام أو أقل) نزفًا بين الدورات.','القيم المرجعية: FIGO 2018 (Munro وآخرون، Int J Gynaecol Obstet 2018). هذا التقرير ليس تشخيصًا.'],
+ d:' يوم'},
+fr:{dir:'ltr',M:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
+ title:'Rapport du cycle menstruel',gen:'Établi le',cover:'Période couverte',src:'Source : données saisies par la patiente elle-même dans l’application Ghayma.',name:'Nom',dob:'Date de naissance',
+ s1:'Synthèse selon les critères FIGO 2018',par:'Paramètre',val:'Valeur chez la patiente',ref:'Référence',
+ lmp:'Dernières règles (DDR)',cday:'J{n} du cycle en cours',ago:'il y a {n} j',freq:'Fréquence du cycle',fv:'médiane {md} j (moyenne {mn} ; extrêmes {a}–{b} ; n = {n} cycles)',freqR:'24–38 j',
+ reg:'Régularité',rv:'écart entre cycle le plus court et le plus long : {d} j ({n} derniers cycles)',regR:'≤ 7–9 j selon l’âge',
+ dur:'Durée des règles',dv:'médiane {md} j (extrêmes {a}–{b})',durR:'≤ 8 j',
+ vol:'Abondance (selon la patiente)',vv:'jours abondants lors de {k} épisodes sur {n} renseignés',vv0:'aucun jour abondant ({n} épisodes renseignés)',vn:'abondance non renseignée',volR:'appréciation subjective',
+ imb:'Saignements intermenstruels',imbv:'{n} épisode(s) sur 12 mois : {d}',imbR:'aucun',
+ dys:'Dysménorrhée',dysv:'douleur sévère lors de {k} épisodes sur {n} renseignés',dysv0:'aucune douleur sévère ({n} épisodes renseignés)',an:' ; antalgiques : médiane {m} j par épisode',dysR:'appréciation subjective',
+ amen:'Aménorrhée',amenv:'pas de règles depuis {n} j',amenR:'< 90 j',
+ stat:'Situation déclarée',preg:'grossesse depuis le {d}',pregE:'grossesse du {a} au {b}',bf:'allaitement',ttc:'désir de grossesse',none:'rien de déclaré',contra:'Contraception : non renseignée',
+ na:'données insuffisantes',out:'hors référence',
+ s2:'Épisodes de saignement (12 derniers)',h:['Début','Fin','Durée (j)','Cycle (j)','Abondance max.','Douleur max.','Jours d’antalgiques','Remarque'],
+ ong:'en cours',im:'saignement intermenstruel',FL:['–','faible','moyenne','abondante'],PN:['aucune','légère','modérée','sévère'],
+ s3:'Symptômes prémenstruels (journal)',pv:'récurrents dans les 5 jours précédant les règles : {l}.',pn:'pas de schéma récurrent, ou journal insuffisant.',P:{h:'céphalées',sl:'troubles du sommeil',m:'humeur dépressive'},
+ s4:'Méthode et limites',meth:['Données saisies quotidiennement par la patiente ; abondance et douleur sur des échelles subjectives à 4 niveaux.','Longueur du cycle = nombre de jours entre deux débuts de règles consécutifs. Un saignement débutant moins de 15 j après le début des règles (ou moins de 20 j et durant ≤ 3 j) est classé intermenstruel.','Valeurs de référence : FIGO 2018 (Munro et al., Int J Gynaecol Obstet 2018). Ce rapport ne constitue pas un diagnostic.'],
+ d:' j'},
+en:{dir:'ltr',M:['January','February','March','April','May','June','July','August','September','October','November','December'],
+ title:'Menstrual cycle report',gen:'Generated',cover:'Period covered',src:'Source: data recorded by the patient herself in the Ghayma app.',name:'Name',dob:'Date of birth',
+ s1:'Summary by FIGO 2018 parameters',par:'Parameter',val:'Patient value',ref:'Reference',
+ lmp:'Last menstrual period (LMP)',cday:'cycle day {n} today',ago:'{n} d ago',freq:'Cycle frequency',fv:'median {md} d (mean {mn}; range {a}–{b}; n = {n} cycles)',freqR:'24–38 d',
+ reg:'Regularity',rv:'shortest-to-longest variation: {d} d (last {n} cycles)',regR:'≤ 7–9 d by age',
+ dur:'Duration of flow',dv:'median {md} d (range {a}–{b})',durR:'≤ 8 d',
+ vol:'Volume (patient-reported)',vv:'heavy days in {k} of {n} recorded episodes',vv0:'no heavy days ({n} recorded episodes)',vn:'volume not recorded',volR:'subjective',
+ imb:'Intermenstrual bleeding',imbv:'{n} episode(s) in 12 months: {d}',imbR:'none',
+ dys:'Dysmenorrhea',dysv:'severe pain in {k} of {n} recorded episodes',dysv0:'no severe pain ({n} recorded episodes)',an:'; analgesics: median {m} d per episode',dysR:'subjective',
+ amen:'Amenorrhea',amenv:'no menses for {n} d',amenR:'< 90 d',
+ stat:'Reported status',preg:'pregnant since {d}',pregE:'pregnancy {a} to {b}',bf:'breastfeeding',ttc:'trying to conceive',none:'nothing reported',contra:'Contraception: not recorded',
+ na:'insufficient data',out:'outside reference',
+ s2:'Bleeding episodes (last 12)',h:['Start','End','Duration (d)','Cycle (d)','Max flow','Max pain','Analgesic days','Note'],
+ ong:'ongoing',im:'intermenstrual bleeding',FL:['–','light','medium','heavy'],PN:['none','mild','moderate','severe'],
+ s3:'Premenstrual symptoms (diary)',pv:'recurring in the 5 days before menses: {l}.',pn:'no recurring pattern, or not enough diary data.',P:{h:'headache',sl:'sleep disturbance',m:'low mood'},
+ s4:'Method and limitations',meth:['Data entered daily by the patient; flow and pain on subjective 4-level scales.','Cycle length = days between consecutive menstrual onsets. Bleeding starting less than 15 d after menstrual onset (or less than 20 d and lasting ≤ 3 d) is classed as intermenstrual.','Reference values: FIGO 2018 (Munro et al., Int J Gynaecol Obstet 2018). This report is not a diagnosis.'],
+ d:' d'}};
+function reportHTML(m,L){L=RL[L]?L:LANG;const R=RL[L],t=today(),f=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]),fd=d=>d.getDate()+' '+R.M[d.getMonth()]+' '+d.getFullYear();
+  const sy=S.sym||{},md=(S.x&&S.x.med)||{},inter=m.inter||[],eps=S.p.slice(-12),mens=S.p.filter(x=>!inter.includes(x));
+  const info=x=>{const e=x.e||iso(t),ds=Object.keys(sy).filter(k=>k>=x.s&&k<=e);
+    return{f:Math.max(0,...ds.map(k=>sy[k].f||0)),p:Math.max(-1,...ds.map(k=>sy[k].p===undefined?-1:sy[k].p)),med:Object.keys(md).filter(k=>k>=x.s&&k<=e&&md[k].length).length,dur:x.e?diff(parse(x.s),parse(x.e))+1:null}};
+  const median=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):null},r1=x=>{const v=String(Math.round(x*10)/10);return L==='fr'?v.replace('.',','):v},rg=(a,b)=>a===b?String(a):a+'–'+b;
+  const cyc=[];for(let i=1;i<mens.length;i++){const c=diff(parse(mens[i-1].s),parse(mens[i].s));if(!(m.PG&&parse(mens[i-1].s)<=m.PG&&parse(mens[i].s)>m.PG))cyc.push(c)}
+  const c12=cyc.slice(-12),durs=mens.map(x=>info(x).dur).filter(n=>n).slice(-12),inf=mens.slice(-12).map(info);
+  const rows=[],flag=(cond)=>cond?'<b style="color:#b42318">▲ '+R.out+'</b><br>':'';
+  const row=(p,v,r,bad)=>rows.push('<tr><td style="'+TD+';font-weight:600">'+p+'</td><td style="'+TD+'">'+flag(bad)+v+'</td><td style="'+TD+';color:#555">'+r+'</td></tr>');
+  const lmp=mens.length?parse(mens[mens.length-1].s):null,cd=lmp?diff(lmp,t)+1:null;
+  row(R.lmp,lmp?fd(lmp)+' · '+(cd<=45&&!m.pregNow?f(R.cday,{n:cd}):f(R.ago,{n:cd-1})):R.na,'',false);
+  if(c12.length)row(R.freq,f(R.fv,{md:r1(median(c12)),mn:r1(c12.reduce((a,b)=>a+b,0)/c12.length),a:Math.min(...c12),b:Math.max(...c12),n:c12.length}),R.freqR,median(c12)<24||median(c12)>38);
+  else row(R.freq,R.na,R.freqR,false);
+  if(c12.length>=3){const v=Math.max(...c12)-Math.min(...c12);row(R.reg,f(R.rv,{d:v,n:c12.length}),R.regR,v>9)}else row(R.reg,R.na,R.regR,false);
+  if(durs.length)row(R.dur,f(R.dv,{md:r1(median(durs)),a:Math.min(...durs),b:Math.max(...durs)}).replace(Math.min(...durs)+'–'+Math.max(...durs),rg(Math.min(...durs),Math.max(...durs))),R.durR,Math.max(...durs)>8);else row(R.dur,R.na,R.durR,false);
+  const fl=inf.filter(x=>x.f>0);row(R.vol,fl.length?f(fl.some(x=>x.f===3)?R.vv:R.vv0,{k:fl.filter(x=>x.f===3).length,n:fl.length}):R.vn,R.volR,fl.length>=2&&fl.filter(x=>x.f===3).length>=2);
+  const im12=inter.filter(x=>diff(parse(x.s),t)<=365);row(R.imb,im12.length?f(R.imbv,{n:im12.length,d:im12.map(x=>fd(parse(x.s))).join(', ')}):R.imbR,R.imbR,im12.length>0);
+  const pl=inf.filter(x=>x.p>=0),mdays=inf.filter(x=>x.med>0).map(x=>x.med);
+  row(R.dys,pl.length||mdays.length?(pl.length?f(pl.some(x=>x.p===3)?R.dysv:R.dysv0,{k:pl.filter(x=>x.p===3).length,n:pl.length}):R.na)+(mdays.length?f(R.an,{m:r1(median(mdays))}):''):R.na,R.dysR,pl.filter(x=>x.p===3).length>=2||(mdays.length>=2&&median(mdays)>=3));
+  if(lmp&&!m.pregNow&&!(S.x&&S.x.bf)&&cd-1>=90)row(R.amen,f(R.amenv,{n:cd-1}),R.amenR,true);
+  const st=[];if(S.preg)st.push(S.preg.end?f(R.pregE,{a:fd(parse(S.preg.start)),b:fd(parse(S.preg.end))}):f(R.preg,{d:fd(parse(S.preg.start))}));if(S.x&&S.x.bf)st.push(R.bf);if(S.x&&S.x.ttc)st.push(R.ttc);
+  row(R.stat,(st.length?st.join(' · '):R.none)+'<br><span style="color:#555">'+R.contra+'</span>','',false);
+  const er=eps.map((x,i)=>{const s=parse(x.s),I=info(x),isI=inter.includes(x),ni=mens.indexOf(x),nx=ni>=0?mens[ni+1]:null;
+    return '<tr>'+[fd(s),x.e?fd(parse(x.e)):R.ong,I.dur||'–',nx&&!(m.PG&&s<=m.PG&&parse(nx.s)>m.PG)?diff(s,parse(nx.s)):'–',R.FL[I.f],I.p<0?'–':R.PN[I.p],I.med||'–',isI?R.im:''].map((v,j)=>'<td style="'+TD+(j>1&&j<7?';text-align:center':'')+'">'+v+'</td>').join('')+'</tr>'}).join('');
+  const pk=patternKeys(m),first=S.p.length?parse(S.p[0].s):t;
+  const H2=s=>'<h2 style="font-size:16px;margin:18px 0 6px;border-bottom:2px solid #333;padding-bottom:3px">'+s+'</h2>';
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #222;padding-bottom:8px"><div><h1 style="font-size:22px;margin:0">'+R.title+'</h1>'
+   +'<div style="font-size:12.5px;color:#444">'+R.gen+': '+fd(t)+' · '+R.cover+': '+fd(first)+' – '+fd(t)+'</div></div><div style="font-size:12.5px;line-height:2">'+R.name+': ____________________<br>'+R.dob+': ______________</div></div>'
+   +'<p style="font-size:12px;color:#444;margin:6px 0 0">'+R.src+'</p>'
+   +H2(R.s1)+'<table style="border-collapse:collapse;width:100%;font-size:13px"><tr>'+[R.par,R.val,R.ref].map(h=>'<th style="'+TD+';background:#f0f0f0;text-align:start">'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table>'
+   +H2(R.s2)+(eps.length?'<table style="border-collapse:collapse;width:100%;font-size:12px"><tr>'+R.h.map(h=>'<th style="'+TD+';background:#f0f0f0">'+h+'</th>').join('')+'</tr>'+er+'</table>':'<p>'+R.na+'</p>')
+   +H2(R.s3)+'<p style="margin:0;font-size:13px">'+(pk?f(R.pv,{l:pk.map(k=>R.P[k]).join(', ')}):R.pn)+'</p>'
+   +H2(R.s4)+'<ul style="margin:0;padding-inline-start:18px;font-size:11.5px;color:#444">'+R.meth.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
+const TD='border:1px solid #bbb;padding:5px 7px;vertical-align:top';
 const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.append(x)});
-$('repBtn').addEventListener('click',async()=>{const n=$('repNote'),b=$('repBtn');b.disabled=true;n.textContent=T('جارٍ إعداد التقرير…');const z=document.body.style.zoom;
+$('repBtn').addEventListener('click',()=>{const r=$('repLang');r.hidden=!r.hidden;r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG))});
+$('repLang').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)makeReport(b.dataset.v)});
+async function makeReport(RLg){const n=$('repNote'),b=$('repBtn');b.disabled=true;$('repLang').hidden=true;n.textContent=T('جارٍ إعداد التقرير…');const z=document.body.style.zoom;
   try{if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
     if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    document.body.style.zoom='';const box=document.createElement('div');box.dir=LANG==='ar'?'rtl':'ltr';box.lang=LANG;
-    box.style.cssText='position:fixed;left:-10000px;top:0;width:760px;padding:32px;background:#fff;color:#111;font:15px/1.7 Tajawal,system-ui,sans-serif';
-    box.innerHTML=reportHTML(model());document.body.append(box);
+    document.body.style.zoom='';const box=document.createElement('div');box.dir=RL[RLg].dir;box.lang=RLg;
+    box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;padding:36px 40px;background:#fff;color:#111;font:14px/1.55 '+(RLg==='ar'?'Tajawal,':'')+'Arial,Helvetica,sans-serif';
+    box.innerHTML=reportHTML(model(),RLg);document.body.append(box);
+    // Page breaks only between rows and blocks, never through a line of text.
+    const top0=box.getBoundingClientRect().top,cuts=[...box.querySelectorAll('tr,h2,p,li,table,div')].map(e=>e.getBoundingClientRect().bottom-top0);
     let cv;try{cv=await html2canvas(box,{scale:2,backgroundColor:'#ffffff'})}finally{box.remove();document.body.style.zoom=z}
-    const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),ph=Math.floor(cv.width*H/W);
-    for(let y=0,pg=0;y<cv.height;y+=ph,pg++){const c=document.createElement('canvas');c.width=cv.width;c.height=Math.min(ph,cv.height-y);
-      c.getContext('2d').drawImage(cv,0,y,cv.width,c.height,0,0,cv.width,c.height);if(pg)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,W,c.height*W/cv.width)}
-    const name='ghayma-report-'+iso(today())+'.pdf',blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+    const k=cv.height/Math.max(1,cuts.length?Math.max(...cuts):cv.height/2),C=[...new Set(cuts.map(v=>Math.round(v*k)))].sort((a,b)=>a-b);
+    const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),MG=24,ph=Math.floor(cv.width*(H-2*MG)/W);
+    const pages=[];for(let y=0;y<cv.height-4;){let e=Math.min(cv.height,y+ph);if(e<cv.height){const fit=C.filter(v=>v>y+ph*0.5&&v<=y+ph);if(fit.length)e=fit[fit.length-1]}pages.push([y,e]);y=e}
+    pages.forEach(([y,e],pg)=>{const c=document.createElement('canvas');c.width=cv.width;c.height=e-y;
+      c.getContext('2d').drawImage(cv,0,y,cv.width,c.height,0,0,cv.width,c.height);if(pg)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,pg?MG:0,W,c.height*W/cv.width);
+      pdf.setFontSize(8);pdf.setTextColor(120);pdf.text('Ghayma · '+iso(today())+' · '+(pg+1)+'/'+pages.length,W/2,H-10,{align:'center'})});
+    const name='ghayma-report-'+RLg+'-'+iso(today())+'.pdf',blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
     if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:T('تقرير غيمة')})}catch(e){if(e.name!=='AbortError')throw e}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
     n.textContent=T('التقرير جاهز في التنزيلات. احفظيه أو أرسليه للطبيب.')}
   catch(e){document.body.style.zoom=z;n.textContent=T('تعذّر إنشاء التقرير الآن. تأكدي من الإنترنت وحاولي مجددًا.')}
-  b.disabled=false});
+  b.disabled=false}
 
 // ---------- «المزيد»: optional tools, all kept in S.x ----------
 const X=()=>{S.x=S.x||{};return S.x};
@@ -987,17 +1074,18 @@ function moreUI(){if($('sheetMore').hidden)return;const x=X(),t=today(),k=iso(t)
   $('bag').innerHTML=bag.map((b,i)=>'<label class="chk"><input type="checkbox" data-i="'+i+'"'+(b.ok?' checked':'')+'> '+esc(T(b.n))+'</label>').join('');
   // appointments
   const ap=(x.appt||[]).slice().sort((a,b)=>a.at<b.at?-1:1);$('apList').innerHTML=ap.map(a=>'<li><span>'+fmt(parse(a.at.slice(0,10)))+' '+a.at.slice(11)+(a.at.slice(0,10)<k?T(' (مضى)'):'')+'</span><button type="button" data-at="'+a.at+T('">حذف</button></li>')).join('');
-  $('xPads').checked=!!x.pads;$('xBse').checked=!!x.bse;$('xTtc').checked=!!x.ttc;$('xBf').checked=!!x.bf;
+  $('xPads').checked=!!x.pads;$('xBse').checked=!!x.bse;
   if(x.cx){$('cxLast').value=x.cx.last;$('cxYears').value=String(x.cx.y)}
   $('cxNote').textContent=(x.cx?T('الفحص القادم: ')+cxDue(x.cx).slice(0,7)+'. ':'')+(TIPS?TIPS.cx:'');
   // weight
   const wt=x.wt||{},wk=Object.keys(wt).sort().reverse().slice(0,8);$('wtList').innerHTML=wk.map(d=>'<li><span>'+fmtS(parse(d))+' '+parse(d).getFullYear()+'</span><b>'+wt[d]+T(' كغ</b></li>')).join('');
-  // special modes
-  const sp=[];if(x.ttc&&TIPS)sp.push(TIPS.ttc[0].t+T(' (المصدر: NHS)'));if(S.preg&&S.preg.end&&diff(parse(S.preg.end),t)<=180&&TIPS){const a=add(parse(S.preg.end),42),b=add(parse(S.preg.end),56);sp.push(TIPS.postnatal+T(' موعده التقريبي: ')+fmtS(a)+T(' إلى ')+fmtS(b)+T('. (المصدر: NHS)'))}
-  $('specNote').textContent=sp.join(' ');
+  specUI();
   $('xBadge').checked=localStorage.getItem('ghayma.badge')==='1';$('badgeNote').textContent='setAppBadge' in navigator?T('يعمل حين تكون غيمة مثبتة على الشاشة الرئيسية، وعلى الآيفون بعد السماح بالتنبيهات.'):T('هاتفك أو متصفحك لا يدعم الأرقام على الأيقونة.');
   $('shareBtn').textContent=S.trust?T('إرسال رسالة إلى ')+S.trust:T('إرسال رسالة');
   yearSum(m);vList()}
+function specUI(){const x=X(),t=today();$('xTtc').checked=!!x.ttc;$('xBf').checked=!!x.bf;
+  const sp=[];if(x.ttc&&TIPS)sp.push(TIPS.ttc[0].t+T(' (المصدر: NHS)'));if(S.preg&&S.preg.end&&diff(parse(S.preg.end),t)<=180&&TIPS){const a=add(parse(S.preg.end),42),b=add(parse(S.preg.end),56);sp.push(TIPS.postnatal+T(' موعده التقريبي: ')+fmtS(a)+T(' إلى ')+fmtS(b)+T('. (المصدر: NHS)'))}
+  $('specNote').textContent=sp.join(' ')}
 function cxDue(c){const [y,mo]=c.last.split('-').map(Number);return iso(new Date(y+c.y,mo-1,1))}
 $('mOpen').addEventListener('click',()=>{$('sheetMore').hidden=false;moreUI()});
 $('mClose').addEventListener('click',()=>{$('sheetMore').hidden=true;render()});
@@ -1011,7 +1099,7 @@ $('bag').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefin
 $('bagAdd').addEventListener('click',()=>{const v=$('bagIn').value.trim();if(!v)return;const x=X();x.bag=[...(x.bag||[[T('فوط')],[T('مسكّن')],[T('منديل مبلل')],[T('ملابس داخلية إضافية')],[T('كيس صغير')],[T('ماء')]].map(([n])=>({n,ok:false}))),{n:v.slice(0,40),ok:false}];$('bagIn').value='';saveX()});
 $('apAdd').addEventListener('click',()=>{const v=$('apIn').value;if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v))return;const x=X();x.appt=[...(x.appt||[]),{at:v.slice(0,16)}];$('apIn').value='';saveX()});
 $('apList').addEventListener('click',e=>{const b=e.target.closest('button[data-at]');if(!b)return;const x=X();x.appt=(x.appt||[]).filter(a=>a.at!==b.dataset.at);saveX()});
-[['xPads','pads'],['xBse','bse'],['xTtc','ttc'],['xBf','bf']].forEach(([id,f])=>$(id).addEventListener('change',()=>{X()[f]=$(id).checked;saveX()}));
+[['xPads','pads'],['xBse','bse'],['xTtc','ttc'],['xBf','bf']].forEach(([id,f])=>$(id).addEventListener('change',()=>{X()[f]=$(id).checked;saveX();specUI()}));
 $('cxSave').addEventListener('click',()=>{const v=$('cxLast').value;const x=X();x.cx=/^\d{4}-\d\d$/.test(v)?{last:v,y:+$('cxYears').value}:null;saveX()});
 $('wtAdd').addEventListener('click',()=>{const v=+$('wtIn').value;if(!(v>=25&&v<=250))return;const x=X();x.wt={...(x.wt||{}),[iso(today())]:Math.round(v*10)/10};$('wtIn').value='';saveX()});
 $('xBadge').addEventListener('change',()=>{localStorage.setItem('ghayma.badge',$('xBadge').checked?'1':'0');badge(M||model())});

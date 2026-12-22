@@ -33,7 +33,7 @@ jobs:
       FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && cp index.html manifest.json sw.js tips.json tips.fr.json tips.en.json i18n.js icon-192.png icon-512.png site/
+      - run: mkdir site && cp index.html manifest.json sw.js tips.json tips.fr.json tips.en.json i18n.js icon-192.png icon-512.png site/ && (cp report-samples.html site/ 2>/dev/null || true)
       - uses: actions/setup-node@v4
         if: env.FIREBASE_SA != ''
         with:

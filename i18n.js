@@ -3,7 +3,12 @@
 (function(){
 var L='ar';try{L=localStorage.getItem('ghayma.lang')||'ar'}catch(e){}
 if(L!=='fr'&&L!=='en')L='ar';
-var D={fr:{"إن لم تصل التنبيهات على Android: إعدادات الهاتف ← البطارية ← تشغيل التطبيقات ← غيمة. أوقفي «الإدارة التلقائية»، وفعّلي الخيارات الثلاثة ومنها التشغيل في الخلفية.":"Si les alertes n’arrivent pas sur Android : Réglages du téléphone → Batterie → Lancement des applications → Ghayma. Désactivez « Gérer automatiquement » et activez les trois options, dont l’exécution en arrière-plan.",
+var D={fr:{"التنبيهات والتذكيرات":"Alertes et rappels",
+"الحساب والنسخ الاحتياطي":"Compte et sauvegarde",
+"المظهر واللغة":"Apparence et langue",
+"معلومات أساسية":"Informations de base",
+"لغة التقرير":"Langue du rapport",
+"إن لم تصل التنبيهات على Android: إعدادات الهاتف ← البطارية ← تشغيل التطبيقات ← غيمة. أوقفي «الإدارة التلقائية»، وفعّلي الخيارات الثلاثة ومنها التشغيل في الخلفية.":"Si les alertes n’arrivent pas sur Android : Réglages du téléphone → Batterie → Lancement des applications → Ghayma. Désactivez « Gérer automatiquement » et activez les trois options, dont l’exécution en arrière-plan.",
 
 "جانفي": "janvier",
 "فيفري": "février",
@@ -458,7 +463,12 @@ var D={fr:{"إن لم تصل التنبيهات على Android: إعدادات �
 "فرصة حمل منخفض جدًا": "Chance de grossesse très faible",
 "التلقائي: داكن من 19:00 إلى 07:00، وفاتح بقية اليوم.": "Automatique : sombre de 19:00 à 07:00, clair le reste de la journée."
 },
-en:{"إن لم تصل التنبيهات على Android: إعدادات الهاتف ← البطارية ← تشغيل التطبيقات ← غيمة. أوقفي «الإدارة التلقائية»، وفعّلي الخيارات الثلاثة ومنها التشغيل في الخلفية.":"If alerts don’t arrive on Android: phone Settings → Battery → App launch → Ghayma. Turn off “Manage automatically” and turn on all three options, including running in the background.",
+en:{"التنبيهات والتذكيرات":"Alerts and reminders",
+"الحساب والنسخ الاحتياطي":"Account and backup",
+"المظهر واللغة":"Appearance and language",
+"معلومات أساسية":"Basic information",
+"لغة التقرير":"Report language",
+"إن لم تصل التنبيهات على Android: إعدادات الهاتف ← البطارية ← تشغيل التطبيقات ← غيمة. أوقفي «الإدارة التلقائية»، وفعّلي الخيارات الثلاثة ومنها التشغيل في الخلفية.":"If alerts don’t arrive on Android: phone Settings → Battery → App launch → Ghayma. Turn off “Manage automatically” and turn on all three options, including running in the background.",
 
 "جانفي": "January",
 "فيفري": "February",
