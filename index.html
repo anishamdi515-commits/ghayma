@@ -1004,7 +1004,7 @@ function reportHTML(m,L){L=RL[L]?L:LANG;const R=RL[L],t=today(),f=(s,o)=>s.repla
   const row=(p,v,r,bad)=>rows.push('<tr><td style="'+TD+';font-weight:600">'+p+'</td><td style="'+TD+'">'+flag(bad)+v+'</td><td style="'+TD+';color:#555">'+r+'</td></tr>');
   const lmp=mens.length?parse(mens[mens.length-1].s):null,cd=lmp?diff(lmp,t)+1:null;
   row(R.lmp,lmp?fd(lmp)+' · '+(cd<=45&&!m.pregNow?f(R.cday,{n:cd}):f(R.ago,{n:cd-1})):R.na,'',false);
-  if(c12.length)row(R.freq,f(R.fv,{md:r1(median(c12)),mn:r1(c12.reduce((a,b)=>a+b,0)/c12.length),a:Math.min(...c12),b:Math.max(...c12),n:c12.length}),R.freqR,median(c12)<24||median(c12)>38);
+  if(c12.length)row(R.freq,f(R.fv,{md:r1(median(c12)),mn:r1(c12.reduce((a,b)=>a+b,0)/c12.length),a:Math.min(...c12),b:Math.max(...c12),n:c12.length}).replace(Math.min(...c12)+'–'+Math.max(...c12),rg(Math.min(...c12),Math.max(...c12))),R.freqR,median(c12)<24||median(c12)>38);
   else row(R.freq,R.na,R.freqR,false);
   if(c12.length>=3){const v=Math.max(...c12)-Math.min(...c12);row(R.reg,f(R.rv,{d:v,n:c12.length}),R.regR,v>9)}else row(R.reg,R.na,R.regR,false);
   if(durs.length){const nL=durs.filter(v=>v>8).length;let dv=f(R.dv,{md:r1(median(durs)),a:Math.min(...durs),b:Math.max(...durs)}).replace(Math.min(...durs)+'–'+Math.max(...durs),rg(Math.min(...durs),Math.max(...durs)));if(nL)dv=dv.replace(/\)$/,f(R.dvL,{n:nL,t:durs.length})+')');row(R.dur,dv,R.durR,nL>0)}else row(R.dur,R.na,R.durR,false);
